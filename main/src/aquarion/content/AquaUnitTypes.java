@@ -1,37 +1,35 @@
 package aquarion.content;
 
 //import aquarion.gen.AquaLegsUnit;
+
 import aquarion.annotations.Annotations;
 import aquarion.gen.*;
-import aquarion.units.AquaLegUnitType;
-import aquarion.units.DefunctUnitType;
-import aquarion.units.MultiLegSegmentUnit;
 import aquarion.units.abilities.DeathFxAbility;
+import aquarion.units.effect.UnitTrail;
 import aquarion.units.type.*;
+import aquarion.units.type.rail.LiquidRailUnitType;
+import aquarion.units.type.rail.PayloadRailUnitType;
+import aquarion.units.type.rail.RailUnitType;
 import aquarion.world.AI.*;
 import aquarion.world.abilities.LightningFieldAbility;
-import aquarion.world.content.AquaLiquid;
 import aquarion.world.entities.AquaLegConfig;
 import aquarion.world.entities.DroneSpawnerBulletType;
 import aquarion.world.entities.bullet.AquaBulletType;
+import aquarion.world.entities.bullet.HarpoonBulletType;
 import aquarion.world.entities.bullet.TentacleBulletType;
 import aquarion.world.entities.parts.EnginePart;
-import aquarion.world.entities.parts.ShaderPart;
 import aquarion.world.graphics.AquaFx;
 import aquarion.world.graphics.AquaPal;
-import aquarion.world.graphics.AquaShaders;
-import aquarion.world.units.newTankUnitType;
 import aquarion.world.units.UnitDamageState;
+import aquarion.world.units.newTankUnitType;
 import arc.graphics.Blending;
 import arc.graphics.Color;
-import arc.graphics.g2d.Draw;
 import arc.graphics.g2d.Fill;
 import arc.graphics.g2d.Lines;
 import arc.math.Interp;
 import arc.math.Mathf;
 import arc.math.geom.Rect;
 import arc.math.geom.Vec2;
-import arc.util.Tmp;
 import mindustry.ai.UnitCommand;
 import mindustry.ai.types.BuilderAI;
 import mindustry.ai.types.FlyingFollowAI;
@@ -39,7 +37,10 @@ import mindustry.content.Fx;
 import mindustry.content.Liquids;
 import mindustry.content.StatusEffects;
 import mindustry.entities.Effect;
-import mindustry.entities.abilities.*;
+import mindustry.entities.abilities.LiquidExplodeAbility;
+import mindustry.entities.abilities.MoveEffectAbility;
+import mindustry.entities.abilities.RepairFieldAbility;
+import mindustry.entities.abilities.ShieldArcAbility;
 import mindustry.entities.bullet.*;
 import mindustry.entities.effect.ExplosionEffect;
 import mindustry.entities.effect.MultiEffect;
@@ -48,12 +49,10 @@ import mindustry.entities.part.HoverPart;
 import mindustry.entities.part.RegionPart;
 import mindustry.entities.pattern.ShootAlternate;
 import mindustry.entities.pattern.ShootBarrel;
-import mindustry.entities.units.AIController;
 import mindustry.gen.*;
 import mindustry.graphics.Drawf;
 import mindustry.graphics.Layer;
 import mindustry.graphics.Pal;
-import mindustry.type.StatusEffect;
 import mindustry.type.UnitType;
 import mindustry.type.Weapon;
 import mindustry.type.unit.ErekirUnitType;
@@ -88,10 +87,12 @@ public class AquaUnitTypes {
     public static UnitType visitor, mediumTruck, lightTruck, healCraft, revenant, triumph, wretch, haint, ghoul, wraith, chimera, amalgam, corpse, popper, spewer;
     public static @Annotations.EntityDef(value = {Unitc.class, Gerbc.class}, serialize = false) UnitType infantry, concussor, breaker, suppressor;
     public static @Annotations.EntityDef(value = {Unitc.class, Gerbc.class}, serialize = false) UnitType engineer;
+    public static @Annotations.EntityDef({Unitc.class, GerbCorpsec.class}) UnitType infantryCorpse, engineerCorpse,
+        concussorCorpse, breakerCorpse, suppressorCorpse;
     public static @Annotations.EntityDef(value = {Unitc.class, AquaMechc.class}) UnitType knight;
     //core units and transport
 
-    public static @Annotations.EntityDef(value = {Unitc.class, Amphibiousc.class}) AmphibiousUnitType wort;
+    public static @Annotations.EntityDef(value = {Unitc.class, Amphibiousc.class}) AmphibiousUnitType wort, maltose, kestose, trisacc, ambrosia;
     public static @Annotations.EntityDef(value = {Unitc.class, Buggyc.class}) BuggyUnitType krait;
     public static @Annotations.EntityDef(value = {Unitc.class, Burrowc.class}) BurrowUnitType trawl, trawlBody;
     public static UnitType gorge, burden;
@@ -3018,18 +3019,22 @@ public class AquaUnitTypes {
         }};
         fabricant = new UnitType("fabricant") {
             {
-                health = 1400;
+                health = 3400;
                 lowAltitude = false;
                 flying = true;
                 constructor = UnitEntity::create;
-                speed = 0.9f;
+                speed = 1.3f;
                 rotateSpeed = 1f;
                 accel = 0.04f;
                 drag = 0.08f;
                 buildSpeed = 3f;
+                engineOffset = 10.5f;
+                engineSize = 5.5f;
                 targetFlags = new BlockFlag[]{BlockFlag.generator, null};
                 hitSize = 20;
+                range = 650;
                 engineOffset = 8f;
+                circleTarget = true;
                 weapons.add(new Weapon() {
                     {
                         x = 0;
@@ -3041,12 +3046,36 @@ public class AquaUnitTypes {
                         reload = 270;
                         velocityRnd = 0.1f;
                         inaccuracy = 5f;
-                        range = 400;
                         bullet = new DroneSpawnerBulletType() {{
                             spawnUnit = fabricantDrone;
+                            rangeOverride = 650;
                         }};
                     }
-                });
+                }, new Weapon(){{
+                    minShootVelocity = 1f;
+                    x = 3f;
+                    shootY = 0f;
+                    reload = 12f;
+                    shootCone = 180f;
+                    ejectEffect = Fx.none;
+                    inaccuracy = 15f;
+                    ignoreRotation = true;
+                    shootSound = Sounds.shootHorizon;
+                    soundPitchMax = 1.2f;
+                    bullet = new BombBulletType(40f, 35f){{
+                        width = 10f;
+                        height = 14f;
+                        hitEffect = Fx.flakExplosion;
+                        shootEffect = Fx.none;
+                        smokeEffect = Fx.none;
+                        frontColor = Pal.accent;
+                        backColor = Pal.accentBack;
+                        trailLength = 3;
+                        status = StatusEffects.blasted;
+                        statusDuration = 60f;
+                        damage = splashDamage * 0.5f;
+                    }};
+                }});
             }
         };
         endure = new DefunctUnitType("endure") {{
@@ -3197,7 +3226,6 @@ public class AquaUnitTypes {
             legPairOffset = 1;
             legMoveSpace = 1.1f;
             drawCell = false;
-            abilities.addAll(new DeathFxAbility(new MultiEffect(AquaFx.infantryDeath, AquaFx.bloodPool)));
             aiController = GerbBrainAI::new;
             weapons.add(new Weapon("aquarion-gerb-autogun") {{
                 rotate = false;
@@ -3254,7 +3282,6 @@ public class AquaUnitTypes {
             legMoveSpace = 1.25f;
             drawCell = false;
             aiController = GerbBrainAI::new;
-            abilities.addAll(new DeathFxAbility(new MultiEffect(AquaFx.concDeath, AquaFx.bloodPool)));
             weapons.add(new Weapon("aquarion-gerb-concussion-rifle") {{
                 rotate = true;
                 x = 0;
@@ -3299,7 +3326,6 @@ public class AquaUnitTypes {
             legMoveSpace = 1.25f;
             drawCell = false;
             aiController = GerbBrainAI::new;
-            abilities.addAll(new DeathFxAbility(new MultiEffect(AquaFx.breakDeath, AquaFx.bloodPool)));
             weapons.add(new Weapon("aquarion-gerb-medium-autogun") {{
                 rotate = true;
                 x = 2;
@@ -3342,7 +3368,6 @@ public class AquaUnitTypes {
             legMoveSpace = 1.25f;
             drawCell = false;
             aiController = GerbBrainAI::new;
-            abilities.addAll(new DeathFxAbility(new MultiEffect(AquaFx.breakDeath, AquaFx.bloodPool)));
             weapons.add(new Weapon("aquarion-gerb-large-autogun") {{
                             rotate = true;
                             x = 6.5f;
@@ -3941,7 +3966,8 @@ public class AquaUnitTypes {
             }});
         }};
         wort = new AmphibiousUnitType("wort"){{
-            speed = swimSpeed = 1.2f;
+            speed = 0.05f;
+            swimSpeed = 1.1f;
             hopSpeed = 3f;
             hopDistance = 48f;
             hopHeight = 18f;
@@ -3972,7 +3998,10 @@ public class AquaUnitTypes {
                 rotateSpeed = 8f;
                 shootCone = 8f;
                 shootSound = Sounds.beamParallax;
-                bullet = new aquarion.world.entities.bullet.HarpoonBulletType();
+                bullet = new HarpoonBulletType(){{
+                    pullSpeed = 120;
+                    initialPullSpeed = 60;
+                }};
             }});
             weapons.add(new Weapon(){{
                 mirror = false;
@@ -4002,6 +4031,101 @@ public class AquaUnitTypes {
                 }};
             }});
         }};
+        maltose = new AmphibiousUnitType("maltose"){{
+            speed = 0.05f;
+            swimSpeed = 1f;
+            hopSpeed = 2.5f;
+            hopDistance = 70f;
+            hopHeight = 26f;
+            hopCooldown = 40f;
+            hopAirTargetThreshold = 0.8f;
+            hopCrushDamage = 120f;
+            hopCrushRadius = 30f;
+            hopLandShake = 1.8f;
+            hopOverEnvironment = true;
+            engineSize = 0;
+            hitSize = 10f;
+            health = 600;
+            drag = 0.12f;
+            immunities.add(StatusEffects.melting);
+            accel = 0.3f;
+            outlineColor = Pal.darkOutline;
+            rotateSpeed = 5f;
+            trailLength = 12;
+            waveTrailX = 3f;
+        }};
+        kestose = new AmphibiousUnitType("kestose"){{
+            speed = 0.05f;
+            swimSpeed = 0.8f;
+            hopSpeed = 2.5f;
+            hopDistance = 70f;
+            hopHeight = 26f;
+            hopCooldown = 40f;
+            hopAirTargetThreshold = 0.8f;
+            hopCrushDamage = 120f;
+            hopCrushRadius = 30f;
+            hopLandShake = 1.8f;
+            hopOverEnvironment = true;
+            engineSize = 0;
+            hitSize = 10f;
+            health = 600;
+            drag = 0.12f;
+            immunities.add(StatusEffects.melting);
+            accel = 0.3f;
+            outlineColor = Pal.darkOutline;
+            rotateSpeed = 5f;
+            trailLength = 12;
+            waveTrailX = 3f;
+        }};
+        trisacc = new AmphibiousUnitType("trisacc"){{
+            speed = 0.01f;
+            swimSpeed = 0.7f;
+            hopSpeed = 2.5f;
+            hopDistance = 70f;
+            hopHeight = 26f;
+            hopCooldown = 40f;
+            hopAirTargetThreshold = 0.8f;
+            hopCrushDamage = 120f;
+            hopCrushRadius = 30f;
+            hopLandShake = 1.8f;
+            hopOverEnvironment = true;
+            engineSize = 0;
+            hitSize = 10f;
+            health = 600;
+            drag = 0.12f;
+            immunities.add(StatusEffects.melting);
+            accel = 0.3f;
+            outlineColor = Pal.darkOutline;
+            rotateSpeed = 5f;
+            trailLength = 12;
+            waveTrailX = 3f;
+        }};
+        ambrosia = new AmphibiousUnitType("ambrosia"){{
+            speed = 0.01f;
+            swimSpeed = 0.6f;
+            hopSpeed = 2.4f;
+            hopDistance = 300f;
+            hopHeight = 50f;
+            hopCooldown = 180f;
+            hopAirTargetThreshold = 0.8f;
+            hopCrushDamage = 300f;
+            hopCrushRadius = 90f;
+            stepSound = AquaSounds.mechStepKnight;
+            hopLandShake = 9f;
+            hopLandEffect = new MultiEffect(Fx.unitLand, AquaFx.ambrosiaLand);
+            hopOverEnvironment = true;
+            engineSize = 0;
+            hitSize =  34f;
+            health = 45000;
+            drag = 0.12f;
+            immunities.add(StatusEffects.melting);
+            accel = 0.3f;
+            outlineColor = Pal.darkOutline;
+            rotateSpeed = 5f;
+            trailLength = 12;
+            waveTrailX = 3f;
+        }};
+
         recoil = new ErekirUnitType("recoil") {{
             constructor = UnitEntity::create;
             hitSize = 14;
@@ -5079,4 +5203,11 @@ public class AquaUnitTypes {
                 }});
             }});
         }};
-    }}
+
+        infantryCorpse = new GerbCorpseType(infantry, "infantry");
+        engineerCorpse = new GerbCorpseType(engineer, "infantry");
+        concussorCorpse = new GerbCorpseType(concussor, "concussor");
+        breakerCorpse = new GerbCorpseType(breaker, "breaker");
+        suppressorCorpse = new GerbCorpseType(suppressor, "breaker");
+    }
+}

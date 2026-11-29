@@ -4,28 +4,25 @@ import aquarion.content.*;
 import aquarion.world.blocks.turrets.AquaPowerTurret;
 import aquarion.world.blocks.turrets.ItemPointDefenseTurret;
 import aquarion.world.drawers.AquaDrawTurret;
-import aquarion.world.entities.bullet.GambleBulletType;
 import aquarion.world.entities.parts.NewRegPart;
 import aquarion.world.graphics.AquaFx;
-import aquarion.world.graphics.AquaPal;
 import arc.func.Cons;
 import arc.graphics.Color;
 import arc.graphics.g2d.Fill;
-import arc.graphics.g2d.Lines;
 import arc.math.Interp;
 import arc.math.Mathf;
-import arc.math.geom.Vec2;
 import arc.struct.Seq;
 import mindustry.content.*;
 import mindustry.ctype.UnlockableContent;
 import mindustry.entities.Effect;
 import mindustry.entities.UnitSorts;
-import mindustry.entities.bullet.*;
-import mindustry.entities.effect.ExplosionEffect;
+import mindustry.entities.bullet.BasicBulletType;
+import mindustry.entities.bullet.ContinuousLaserBulletType;
+import mindustry.entities.bullet.MissileBulletType;
+import mindustry.entities.bullet.PointLaserBulletType;
 import mindustry.entities.effect.MultiEffect;
 import mindustry.entities.part.DrawPart;
 import mindustry.entities.part.EffectSpawnerPart;
-import mindustry.entities.part.FlarePart;
 import mindustry.entities.part.RegionPart;
 import mindustry.entities.pattern.*;
 import mindustry.gen.Sounds;
@@ -33,44 +30,31 @@ import mindustry.graphics.Drawf;
 import mindustry.graphics.Layer;
 import mindustry.graphics.Pal;
 import mindustry.type.Category;
-import mindustry.type.ItemStack;
 import mindustry.type.LiquidStack;
 import mindustry.world.Block;
 import mindustry.world.blocks.defense.turrets.*;
 import mindustry.world.blocks.units.RepairTurret;
 import mindustry.world.draw.DrawTurret;
-import mindustry.world.meta.BuildVisibility;
 import mindustry.world.meta.Env;
 
 import static aquarion.content.AquaBullets.*;
-
-import static aquarion.content.AquaItems.brimstone;
-import static aquarion.content.AquaItems.cupronickel;
-import static aquarion.content.AquaItems.ferrosilicon;
-import static aquarion.content.AquaItems.nickel;
 import static aquarion.content.AquaItems.*;
-import static aquarion.content.AquaLiquids.fumes;
 import static aquarion.content.AquaLiquids.*;
 import static aquarion.content.AquaPlanets.*;
-import static aquarion.world.graphics.AquaFx.rand;
-import static aquarion.world.graphics.AquaFx.v;
-import static aquarion.world.graphics.AquaPal.*;
+import static aquarion.world.graphics.AquaPal.tantDarkestTone;
 import static arc.graphics.g2d.Draw.color;
-import static arc.graphics.g2d.Lines.stroke;
 import static arc.math.Angles.randLenVectors;
 import static arc.math.Interp.*;
-import static mindustry.Vars.state;
-import static mindustry.Vars.tilesize;
 import static mindustry.content.Items.*;
 import static mindustry.content.Liquids.*;
-import static mindustry.content.StatusEffects.*;
+import static mindustry.content.StatusEffects.burning;
 import static mindustry.entities.part.DrawPart.PartProgress.*;
 import static mindustry.gen.Sounds.*;
 import static mindustry.type.ItemStack.with;
 
 public class TurretBlocks {
     public static Block javelin, aftershock, suffocate,concuss, volt, grace, perforate, finite, mayhem, illustrate, acquit, clobber, reconstitution, flagellate, truncate, thrash, dislocate, refraction, confront, focus, douse, pelt, point, vector, sentry, maelstrom, Foment, redact, torrefy,
-      blaze, ensign, hack;
+      blaze, ensign, hack, overbear;
     public static <T extends UnlockableContent> void overwrite(UnlockableContent target, Cons<T> setter) {
         setter.get((T) target);
     }
@@ -228,7 +212,7 @@ public class TurretBlocks {
             }};
         }};
         concuss = new AquaTemplates.AquaItemTurretTemplate("concuss"){{
-            requirements(Category.turret, with(graphite, 200, silicon, 120, AquaItems.ferricMatter, 150));
+            requirements(Category.turret, with(graphite, 120, silicon, 120, AquaItems.ferricMatter, 150));
             health = 650;
             size = 2;
             reload = 240;
@@ -240,7 +224,9 @@ public class TurretBlocks {
             shootSound = shootMissileLong;
             range = 300;
             ammo(
-                    graphite, AquaBullets.concussGraphite
+                    graphite, AquaBullets.concussGraphite,
+                    brimstone, concussBrimstone,
+                    magnesiumPowder, concussMagnesium
             );
             limitRange(1.5f);
         }};
@@ -922,7 +908,6 @@ public class TurretBlocks {
             velocityRnd = 0.1f;
             ammo(
                     water, douseWater,
-                    AquaLiquids.clearwater, douseClearWater,
                     Liquids.slag, douseSlag,
                     Liquids.cryofluid, douseCryofluid,
                     Liquids.oil, douseOil,
@@ -1553,6 +1538,81 @@ public class TurretBlocks {
                     }});
                 }
             }};
+        }};
+        overbear = new ItemTurret("overbear"){{
+            shownPlanets.addAll(Planets.serpulo, fakeSerpulo);
+            requirements(Category.turret, with(copper, 90, metaglass, 60, silicon, 45));
+            size = 3;
+            reload = 30;
+            shoot = new ShootBarrel(){{
+                barrels = new float[]{0,9,0, 4, 7.5f,0, -4, 7.5f, 0, 7.5f, 11/2f,0,-7.5f, 11/2f,0};
+            }};
+            shoot.shots = 10;
+            shootY = 0;
+            shoot.shotDelay = 2;
+            shootSound = shootMissileSmall;
+            range = 250;
+            ammo(
+                    pyratite, new BasicBulletType(5, 40,"missile-large"){{
+                        width = 8;
+                        height = 10;
+                        splashDamageRadius = 25;
+                        frontColor = Pal.lightPyraFlame;
+                        despawnSound = explosionMissile;
+                        backColor = Pal.darkPyraFlame;
+                        trailEffect = Fx.missileTrailSmokeSmall;
+                    }},
+                    blastCompound, new BasicBulletType(5, 60,"missile-large"){{
+                        width = 8;
+                        height = 10;
+                        splashDamage = 60;
+                        splashDamageRadius = 40;
+                        frontColor = Pal.blastAmmoFront;
+                        backColor = Pal.blastAmmoBack;
+                        despawnSound = explosionMissile;
+                        trailEffect = Fx.missileTrailSmokeSmall;
+                    }},
+                    invar, new BasicBulletType(6, 90){{
+                        width = 8;
+                        height = 10;
+                        frontColor = Pal.plastaniumFront;
+                        backColor = Pal.plastaniumBack;
+                        fragBullets = 8;
+                        trailEffect = Fx.missileTrailSmokeSmall;
+                        splashDamageRadius = 25;
+                        splashDamage = 60;
+                     }},
+                    steel, new BasicBulletType(5, 120,"missile-large"){{
+                        width = 8;
+                        height = 10;
+                        pierce = true;
+                        pierceCap = 2;
+                        pierceBuilding = true;
+                        frontColor = Color.white;
+                        despawnSound = explosionMissile;
+                        trailEffect = Fx.missileTrailSmokeSmall;
+                        backColor = Pal.gray;
+                    }},
+                    plastanium, new BasicBulletType(10, 90, "missile-large"){{
+                        width = 8;
+                        height = 10;
+                        frontColor = Pal.plastaniumFront;
+                        backColor = Pal.plastaniumBack;
+                        fragBullets = 8;
+                        trailEffect = Fx.missileTrailSmokeSmall;
+                        fragBullet = new BasicBulletType(2.5f, 20, "bullet"){{
+                            width = 10f;
+                            height = 12f;
+                            shrinkY = 1f;
+                            lifetime = 15f;
+                            backColor = Pal.plastaniumBack;
+                            frontColor = Pal.plastaniumFront;
+                            despawnEffect = Fx.none;
+                        }};
+                    }}
+            );
+            coolant = consumeCoolant(0.3f);
+            limitRange(1.05f);
         }};
         illustrate = new ItemTurret("illustrate"){{
             shownPlanets.addAll(Planets.serpulo, fakeSerpulo);

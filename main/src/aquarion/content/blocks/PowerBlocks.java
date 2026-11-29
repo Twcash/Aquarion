@@ -17,7 +17,6 @@ import mindustry.type.ItemStack;
 import mindustry.type.LiquidStack;
 import mindustry.world.Block;
 import mindustry.world.blocks.power.*;
-import mindustry.world.blocks.sandbox.PowerSource;
 import mindustry.world.draw.*;
 import mindustry.world.meta.BuildVisibility;
 import mindustry.world.meta.Env;
@@ -32,13 +31,21 @@ import static mindustry.type.ItemStack.with;
 
 public class PowerBlocks {
     public static Block ejector;
-    public static Block miniumReactor, singularityReactor, advSolarGen, leadBurner, petroleumEngine, heatExchanger, energyBank, voltageSupplyUnit, turbineDynamo, solarGenerator, hydroxideReactor, heatEngine, pylon, outlet, capacitorBank, ionBattery, radiator, compressor, fumeEngine;
+    public static Block lightningRod;
+    public static Block miniumReactor, singularityReactor, advSolarGen, leadBurner, petroleumEngine, heatExchanger,transpositionTower, energyBank, transformer,smallTurbine, turbineDynamo, solarGenerator, hydroxideReactor, heatEngine, pylon, outlet, capacitorBank, ionBattery, radiator, compressor, fumeEngine;
 
     public static <T extends UnlockableContent> void overwrite(UnlockableContent target, Cons<T> setter) {
         setter.get((T) target);
     }
 
     public static void loadContent() {
+        lightningRod = new LightningRod("lightning-rod"){{
+            requirements(Category.power, with(copper, 120, lead, 100, silicon, 80));
+            size = 2;
+            health = 2000;
+            insulated = true;
+            envDisabled |= Env.underwater;
+        }};
         solarGenerator = new SolarGenerator("solar-generator") {{
             requirements(Category.power, with(lead, 150, nickel, 150, silicon, 200));
             size = 4;
@@ -158,6 +165,39 @@ public class PowerBlocks {
             outputItem = new ItemStack(lead, 10);
             consumeLiquids(LiquidStack.with(haze, 8.5f ,water, 10));
             drawer = new DrawMulti(new DrawDefault(), new DrawRegion("-top"));
+        }};
+        smallTurbine = new ConsumeGenerator("small-turbine") {{
+            requirements(Category.power, with(copper, 800, graphite, 250, silicon, 600));
+            consumeLiquid(haze, 4f);
+            powerProduction = 8.5f;
+            insulated = true;
+            liquidCapacity = 1500;
+            generateEffectRange = 4.5f / 4f;
+            effectChance = 0.09f;
+            generateEffect = Fx.steam;
+            destroyEffect = new MultiEffect(Fx.dynamicExplosion, AquaFx.factoryDestroy);
+            ambientSound = AquaSounds.machine7;
+            ambientSoundVolume = 0.05f;
+            size = 4;
+            squareSprite = false;
+            drawer = new DrawMulti(new DrawBlockShadow(), new DrawRegion("-bottom"), new DrawRegion("-fan"){{
+                spinSprite = true;
+                rotateSpeed = 6;
+            }}, new DrawRegion("-fan"){{
+                spinSprite = true;
+                rotateSpeed = -6;
+                rotation = 22.5f;
+            }}, new DrawParticles() {{
+                color = Color.gray;
+                alpha = 0.2f;
+                particleRad = 3.5f * 4f;
+                particleSize = 4;
+            }}, new DrawBlurSpin("-fan", 12), new DrawParticles() {{
+                color = Color.white;
+                alpha = 0.5f;
+                particleRad = 3f * 4f;
+                particleSize = 3.5f;
+            }}, new DrawDefault());
         }};
         turbineDynamo = new ConsumeGenerator("turbine-dynamo") {{
             requirements(Category.power, with(lead, 1500, metaglass, 1200, cupronickel, 1200, graphite, 400));
@@ -462,8 +502,16 @@ public class PowerBlocks {
             requirements(Category.power, with(silicon, 15));
             shownPlanets.addAll(fakeErekir, fakeSerpulo, tantros2, qeraltar);
             maxRange = 12;
-            laserRange = 12;
             maxNodes = 9;
+            alwaysUnlocked = true;
+            schematicPriority = 8;
+        }};
+        transpositionTower = new PowerPylon("transposition-tower"){{
+            requirements(Category.power, with(silicon, 90, polymer, 40, steel, 5));
+            shownPlanets.addAll(fakeErekir, fakeSerpulo, tantros2, qeraltar);
+            maxRange = 25;
+            maxNodes = 6;
+            size = 2;
             alwaysUnlocked = true;
             schematicPriority = 8;
         }};
@@ -480,6 +528,26 @@ public class PowerBlocks {
             destroyEffect = new MultiEffect(Fx.dynamicExplosion, AquaFx.factoryDestroy);
             drawer = new DrawMulti(new DrawDefault(), new DrawSideRegion());
         }};
+        transformer = new PowerOutlet("transformer") {{
+            requirements(Category.power, with(steel, 10, copper, 60, metaglass, 10));
+            shownPlanets.addAll(fakeErekir, fakeSerpulo, tantros2, qeraltar);
+            rotate = true;
+            health = 300;
+            rotateDraw = false;
+            powerProduction = 3;
+            alwaysUnlocked = true;
+            regionRotated1 = 1;
+            schematicPriority = 9;
+            consumeLiquid(ammonia, 1/6f);
+            destroyEffect = new MultiEffect(Fx.dynamicExplosion, AquaFx.factoryDestroy);
+            drawer = new DrawMulti(new DrawDefault(), new mindustry.world.draw.DrawLiquidTile(ammonia){{alpha = 0.6f;}}, new mindustry.world.draw.DrawRegion("-top"), new DrawSideRegion(), new DrawGlowRegion() {{
+                glowIntensity = 0.7f;
+                glowScale = 3;
+                alpha = 0.4f;
+                color = Color.valueOf("f5c5aa");
+            }});
+        }};
+
         energyBank = new Battery("energy-bank") {{
             requirements(Category.power, with(copper, 30));
             size = 1;

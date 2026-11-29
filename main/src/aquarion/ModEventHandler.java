@@ -4,6 +4,7 @@ import aquarion.annotations.Annotations;
 import aquarion.content.ModMusic;
 import aquarion.dialogs.AquaResearchDialog;
 import aquarion.dialogs.DialogueDialog;
+import aquarion.dialogs.NewSettingsDialogue;
 import aquarion.ui.ModSettings;
 import aquarion.world.MultiBlockLib.LinkBlock;
 import aquarion.world.blocks.AlternativeBuildCosts;
@@ -12,8 +13,10 @@ import aquarion.world.dialogue.StoryProgress;
 import aquarion.world.graphics.MenuReplacer;
 import arc.Events;
 import arc.util.Interval;
+import arc.util.Log;
 import arc.util.Time;
 import mindustry.game.EventType;
+import mindustry.gen.Groups;
 import arc.scene.ui.layout.*;
 
 import static mindustry.Vars.*;
@@ -22,13 +25,14 @@ import static mindustry.Vars.*;
 @Annotations.EnsureLoad
 public class ModEventHandler {
     public static AquaResearchDialog techDialog;
+    public static NewSettingsDialogue settingsDialogue;
     public static DialogueDialog storyDialog;
-    public static WidgetGroup hudGroup;
     public static float autoResearchTimer = 0f;
     public static Interval timers = new Interval();
 
     public static void load(){
         techDialog = new AquaResearchDialog();
+        settingsDialogue = new NewSettingsDialogue();
         storyDialog = new DialogueDialog();
         // register the story-progress save chunk before any save can be read/written
         StoryProgress.register();
@@ -38,6 +42,14 @@ public class ModEventHandler {
         Events.on(EventType.ClientLoadEvent.class, e -> ModMusic.attach());
         Events.run(EventType.Trigger.update, AlternativeBuildCosts::updatePreviews);
         Events.run(EventType.Trigger.update, LinkBlock::redirectDeconstructionPlans);
+        Events.run(EventType.Trigger.update, LinkBlock::pickLinkedBlock);
+        // Mindustry reads active weather attributes before updating weather entities.
+        Events.run(EventType.Trigger.update, () -> Groups.weather.each(weather -> {
+            if(weather.weather == null){
+                Log.warn("Removing weather entity @ with an unresolved weather type", weather.id);
+                weather.remove();
+            }
+        }));
         Events.on(EventType.ClientLoadEvent.class, e -> ModSettings.init());
         Events.on(EventType.ClientLoadEvent.class, e -> ResearchServer.loadGlobalResearch());
         Events.on(EventType.ClientLoadEvent.class, e -> StoryProgress.load());

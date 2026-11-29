@@ -1,10 +1,6 @@
 package aquarion.content;
 
-import aquarion.world.entities.bullet.AOEBulletType;
-import aquarion.world.entities.bullet.AquaBulletType;
-import aquarion.world.entities.bullet.DumpItemBulletType;
-import aquarion.world.entities.bullet.GambleBulletType;
-import aquarion.world.entities.bullet.NeoplasmGlobBulletType;
+import aquarion.world.entities.bullet.*;
 import aquarion.world.graphics.AquaFx;
 import aquarion.world.graphics.AquaPal;
 import aquarion.world.graphics.Renderer;
@@ -31,7 +27,6 @@ import mindustry.graphics.Pal;
 
 import static aquarion.content.AquaItems.*;
 import static aquarion.content.AquaLiquids.*;
-import static aquarion.content.AquaLiquids.methane;
 import static aquarion.world.graphics.AquaFx.rand;
 import static aquarion.world.graphics.AquaFx.v;
 import static aquarion.world.graphics.AquaPal.smoke;
@@ -45,7 +40,6 @@ import static mindustry.content.Items.*;
 import static mindustry.content.Liquids.*;
 import static mindustry.content.StatusEffects.*;
 import static mindustry.gen.Sounds.explosion;
-import static mindustry.gen.Sounds.loopSpray;
 
 public class AquaBullets {
     public static BulletType
@@ -275,6 +269,36 @@ public class AquaBullets {
                 trailInterval = 10;
                 trailLength = 12;
                 backColor = trailColor = lightColor = Pal.techBlue;
+                frontColor = Color.white;
+                despawnEffect = hitEffect = Fx.flakExplosionBig;
+            }},
+            concussMagnesium = new MissileBulletType(1.8f, 60) {{
+                splashDamage = 150;
+                splashDamageRadius = 60;
+                weaveMag = 6;
+                weaveScale = 10;
+                weaveRandom = true;
+                homingPower = 0.01f;
+                status = AquaStatuses.concussed;
+                trailEffect = Fx.incendTrail;
+                trailInterval = 10;
+                trailLength = 12;
+                backColor = trailColor = lightColor = Pal.gray;
+                frontColor = Color.white;
+                despawnEffect = hitEffect = Fx.flakExplosionBig;
+            }},
+            concussBrimstone = new MissileBulletType(1.8f, 50) {{
+                splashDamage = 110;
+                splashDamageRadius = 30;
+                weaveMag = 6;
+                weaveScale = 10;
+                weaveRandom = true;
+                homingPower = 0.01f;
+                status = AquaStatuses.concussed;
+                trailEffect = Fx.incendTrail;
+                trailInterval = 10;
+                trailLength = 12;
+                backColor = trailColor = lightColor = Pal.accentBack;
                 frontColor = Color.white;
                 despawnEffect = hitEffect = Fx.flakExplosionBig;
             }},
@@ -831,18 +855,6 @@ public class AquaBullets {
                 damage = 0.2f;
                 layer = Layer.bullet - 2f;
             }},
-            douseClearWater = new LiquidBulletType(AquaLiquids.clearwater) {{
-                lifetime = 49f;
-                speed = 7f;
-                knockback = 1.7f;
-                puddleSize = 8f;
-                orbSize = 4f;
-                drag = 0.001f;
-                ammoMultiplier = 0.4f;
-                statusDuration = 60f * 4f;
-                damage = 0.2f;
-                layer = Layer.bullet - 2f;
-            }},
             douseSlag = new LiquidBulletType(Liquids.slag) {{
                 lifetime = 49f;
                 speed = 4f;
@@ -1257,7 +1269,7 @@ public class AquaBullets {
                     }};
                 }};
             }},
-            redactZinc = new BasicBulletType(7f, 55, "missile-large") {{
+            redactZinc = new BasicBulletType(7f, 60, "missile-large") {{
                 width = 15f;
                 pierce = true;
                 pierceCap = 2;
@@ -1294,7 +1306,7 @@ public class AquaBullets {
                 backColor = trailColor = AquaItems.zinc.color;
 
             }},
-            redactAluminum = new BasicBulletType(5f, 155, "missile-large") {{
+            redactAluminum = new BasicBulletType(5f, 75, "missile-large") {{
                 width = 15f;
                 pierce = false;
                 height = 19f;

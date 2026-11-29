@@ -23,20 +23,20 @@ import mindustry.content.Liquids;
 import mindustry.entities.Effect;
 import mindustry.entities.effect.MultiEffect;
 import mindustry.entities.effect.ParticleEffect;
+import mindustry.entities.effect.SeqEffect;
 import mindustry.gen.Building;
-import mindustry.world.Block;
-import static mindustry.Vars.world;
 import mindustry.graphics.Drawf;
 import mindustry.graphics.Layer;
 import mindustry.graphics.Pal;
-
 import mindustry.type.Item;
+import mindustry.world.Block;
 import mindustry.world.blocks.payloads.Payload;
 
 import static arc.graphics.g2d.Draw.*;
 import static arc.graphics.g2d.Lines.lineAngle;
 import static arc.graphics.g2d.Lines.stroke;
 import static arc.math.Angles.*;
+import static mindustry.Vars.world;
 
 
 public class AquaFx {
@@ -92,8 +92,6 @@ public class AquaFx {
             part.region.height * part.region.scl() * part.scaleY, rotation);
         Draw.reset();
     });
-
-    /** Spawn a physical sprite fragment. Larger units throw harder; smaller fragments travel and tumble farther. */
     public static void scatterWeaponDebris(TextureRegion region, float x, float y, float rotation,
                                           float scaleX, float scaleY, float unitSize){
         if(mindustry.Vars.headless || region == null || !region.found() || !Core.settings.getBool("effects", true)) return;
@@ -118,8 +116,6 @@ public class AquaFx {
         part.set(x, y);
         part.add();
     }
-
-    /** Impact and bubbles update offscreen as well, independently of effect rendering. */
     private static class WeaponDebrisState extends mindustry.gen.EffectState{
         TextureRegion region;
         float scaleX, scaleY, spriteSize, angle, distance, flightTime, height, spin, sinkTime, splashScale, bubbleTimer;
@@ -154,8 +150,6 @@ public class AquaFx {
             super.update();
         }
     }
-
-    /** Item data spirals in from the block's edge, shrinking to nothing at its center. */
     public static Effect itemVortex(arc.func.Floatp halfWidth, float duration, float turns){
         return new Effect(duration, 240f, e -> {
             if(!(e.data instanceof Item item) || item.fullIcon == null) return;
@@ -522,6 +516,13 @@ public class AquaFx {
                     });
                 }
             }),
+            dumpItem = new Effect(23, e -> {
+                float scl = 1;
+                color(Tmp.c1.set(e.color).mul(1.1f));
+                randLenVectors(e.id, 6, 6f * e.finpow() * scl, (x, y) -> {
+                    Fill.circle(e.x + x, e.y + y, e.fout() * 1.5f * scl + 0.3f);
+                });
+            }).layer(Layer.debris),
             healSquares = new Effect(14, e -> {
                 color(Color.white, Color.valueOf("74aff8"), e.fin());
 
@@ -1308,7 +1309,7 @@ public class AquaFx {
 
                 for (int i = 0; i < 9; i++) {
                     float rot = e.rotation + rand.range(360f);
-                    int regionId = rand.random(1, 4);
+                    int regionId = rand.random(1, 6);
                     TextureRegion region = Core.atlas.find("aquarion-gib-" + regionId);
                     v.trns(rot, rand.random(e.finpow() * 28f));
                     float fout = Math.max(e.fout(), 0.1f);
@@ -1650,7 +1651,20 @@ public class AquaFx {
                 Draw.alpha(1f);
                 Draw.reset();
             }).layer(Layer.groundUnit - 1f),
+            diminished = new Effect(40f, e -> {
+                color(Color.white, Pal.sap, Interp.pow2In.apply(e.fin()));
 
+                randLenVectors(e.id, 3, 1f + e.fin() * 2f, (x, y) -> {
+                    Fill.circle(e.x + x, e.y + y, e.fslope() * 1.3f);
+                });
+            }),
+            recovery = new Effect(100f, e -> {
+                color(Pal.heal);
+
+                randLenVectors(e.id, 2, 1f + e.fin() * 2f, (x, y) -> {
+                    Fill.square(e.x + x, e.y + y, e.fout() * 1.3f);
+                });
+            }),
     concDeath = new Effect(20 * 60f, e -> {
         TextureRegion reg = Core.atlas.find("aquarion-concussor-corpse");
         float fadeStart = 0.8f;
@@ -1837,6 +1851,30 @@ public class AquaFx {
                     });
                 }
             }).layer(Layer.debris),
+
+    diminutionRing = new Effect(200, e->{
+        Draw.color(Pal.sap);
+        Lines.stroke(4*Interp.pow5Out.apply(e.fout()));
+        Lines.circle(e.x,e.y, 125*2*Interp.pow2Out.apply(e.fin()));
+    }),
+            ambrosiaLand = new Effect(100, e->{
+                color(Tmp.c1.set(e.color).mul(1.1f));
+                Lines.stroke(4*Interp.pow5In.apply(e.fout()));
+                Lines.circle(e.x,e.y, 90*2*Interp.pow2Out.apply(e.fin()));
+            }),
+
+            recoveryRing = new SeqEffect(new Effect(90, e->{
+                Draw.color(Pal.heal.a(0.6f));
+                Lines.stroke(4.5f);
+                Lines.circle(e.x,e.y, 90*2*Interp.pow2Out.apply(e.fin()));
+                TextureRegion reg = Core.atlas.find("aquarion-soft-circle-inv");
+                Draw.alpha(Interp.pow2Out.apply(e.fout())*0.6f);
+                Draw.rect(reg,e.x,e.y, 90*4*Interp.pow2Out.apply(e.fin()),90*4*Interp.pow2Out.apply(e.fin()),0);
+            }), new Effect(30, e->{
+                Draw.color(Pal.heal.a(0.6f), Color.white, e.fin());
+                Lines.stroke(4.5f*e.fout());
+                Lines.circle(e.x,e.y, 90*2+(30*2*Interp.pow2Out.apply(e.fin())));
+            })),
 
     hitBulletColor1 = new Effect(14, e -> {
                 color(Color.white, e.color, e.fin());
