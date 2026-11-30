@@ -54,7 +54,6 @@ public class StatusProjector extends Block {
         public void updateTile() {
             progress += getProgressIncrease(reload);
             smoothProgress = Mathf.lerpDelta(smoothProgress, progress, 0.1f);
-
             if (progress >= 1) {
                 progress %= 1;
                 shootEffect.at(x,y);

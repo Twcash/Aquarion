@@ -43,6 +43,64 @@ import static mindustry.gen.Sounds.explosion;
 
 public class AquaBullets {
     public static BulletType
+            deliveryAmmonia = new AquaBulletType(4, 0){
+        {
+            splashDamage = 0;
+            splashDamageRadius = 80;
+            frontColor = Color.white;
+            trailLength = 12;
+            width = 12;
+            height = 16;
+            trailTailAlpha = 0;
+            smokeEffect = AquaFx.deliverToughShoot;
+            shootEffect = AquaFx.shootLong;
+            backColor = trailColor = lightColor= hitColor = AquaStatuses.tough.applyColor;
+            status = AquaStatuses.tough;
+            despawnEffect = AquaFx.toughRing;
+            hitEffect = AquaFx.toughApply;
+            lifetime = 360;
+            statusDuration = Time.toSeconds * 20;
+            targetAllied = true;
+            scaleLife = true;
+        }},
+            deliveryArgon = new AquaBulletType(4, 0){{
+                splashDamage = 0;
+                splashDamageRadius = 80;
+                frontColor = Color.white;
+                trailLength = 12;
+                width = 12;
+                height = 16;
+                trailTailAlpha = 0;
+                smokeEffect = AquaFx.deliverFasterShoot;
+                shootEffect = AquaFx.shootLong;
+                backColor = trailColor = lightColor= hitColor = AquaStatuses.faster.applyColor;
+                despawnEffect = AquaFx.fasterRing;
+                hitEffect = AquaFx.fasterApply;
+                status = AquaStatuses.faster;
+                lifetime = 360;
+                statusDuration = Time.toSeconds * 20;
+                targetAllied = true;
+                scaleLife = true;
+            }},
+            deliveryMethane = new AquaBulletType(4, 0){{
+                splashDamage = 0;
+                splashDamageRadius = 80;
+                frontColor = Color.white;
+                trailLength = 12;
+                width = 12;
+                height = 16;
+                trailTailAlpha = 0;
+                smokeEffect = AquaFx.deliverLoadingShoot;
+                despawnEffect = AquaFx.loadingRing;
+                shootEffect = AquaFx.shootLong;
+                hitEffect = AquaFx.loadingApply;
+                backColor = trailColor = lightColor = hitColor = AquaStatuses.loading.applyColor;
+                status = AquaStatuses.loading;
+                lifetime = 360;
+                statusDuration = Time.toSeconds * 20;
+                targetAllied = true;
+                scaleLife = true;
+            }},
             dumpitem = new DumpItemBulletType() {{
         layer = Renderer.Layer.blockUnder - 0.1f;
         elevation = 1;

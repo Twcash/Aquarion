@@ -59,7 +59,9 @@ public class TantrosTechTree {
                 });
             });
             node(mendPyre, () -> {
-                node(RecoveryProjector);
+                node(RecoveryProjector, ()->{
+                    node(deliver);
+                });
                 node(mendPylon, () -> {
                     node(mendSubstation, () -> {});
                     node(overClockProjector, () -> {});

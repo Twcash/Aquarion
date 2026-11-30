@@ -2,6 +2,7 @@ package aquarion.world.graphics;
 
 import aquarion.content.AquaItems;
 import aquarion.content.AquaLiquids;
+import aquarion.content.AquaStatuses;
 import aquarion.world.blocks.units.UnitBlock;
 import arc.Core;
 import arc.func.Floatc2;
@@ -1875,7 +1876,81 @@ public class AquaFx {
                 Lines.stroke(4.5f*e.fout());
                 Lines.circle(e.x,e.y, 90*2+(30*2*Interp.pow2Out.apply(e.fin())));
             })),
+                   deliverFasterShoot = new Effect(30f, e -> {
+                        color(AquaStatuses.faster.applyColor.a(Interp.pow2In.apply(e.fout())));
+                       randLenVectors(e.id, 7, 20, e.rotation, 12f, (x, y) -> {
+                           lineAngle(e.x + x, e.y + y, Mathf.angle(x, y), e.fout() * 9f);
+                       });
+                    }),
+                    fasterRing = new SeqEffect(new Effect(25, e->{
+                        Draw.color(AquaStatuses.faster.applyColor.a(0.6f));
+                        Lines.stroke(2.5f);
+                        Lines.circle(e.x,e.y, 30*2*Interp.pow2Out.apply(e.fin()));
+                        TextureRegion reg = Core.atlas.find("aquarion-soft-circle-inv");
+                        Draw.alpha(Interp.pow2Out.apply(e.fout())*0.6f);
+                        Draw.rect(reg,e.x,e.y, 30*4*Interp.pow2Out.apply(e.fin()),30*4*Interp.pow2Out.apply(e.fin()),0);
+                    }), new Effect(30, e->{
+                        Draw.color(AquaStatuses.faster.applyColor.a(0.6f), Color.white, e.fin());
+                        Lines.stroke(2.5f*e.fout());
+                        Lines.circle(e.x,e.y, 30*2+(30*2*Interp.pow2Out.apply(e.fin())));
+                    })),
+                    deliverToughShoot = new Effect(30f, e -> {
+                        color(AquaStatuses.tough.applyColor.a(Interp.pow2In.apply(e.fout())));
+                        randLenVectors(e.id, 7, 20, e.rotation, 12f, (x, y) -> {
+                            lineAngle(e.x + x, e.y + y, Mathf.angle(x, y), e.fout() * 9f);
+                        });
+                    }),
+                    toughRing = new SeqEffect(new Effect(25, e->{
+                        Draw.color(AquaStatuses.tough.applyColor.a(0.6f));
+                        Lines.stroke(2.5f);
+                        Lines.circle(e.x,e.y, 30*2*Interp.pow2Out.apply(e.fin()));
+                        TextureRegion reg = Core.atlas.find("aquarion-soft-circle-inv");
+                        Draw.alpha(Interp.pow2Out.apply(e.fout())*0.6f);
+                        Draw.rect(reg,e.x,e.y, 30*4*Interp.pow2Out.apply(e.fin()),30*4*Interp.pow2Out.apply(e.fin()),0);
+                    }), new Effect(30, e->{
+                        Draw.color(AquaStatuses.tough.applyColor.a(0.6f), Color.white, e.fin());
+                        Lines.stroke(2.5f*e.fout());
+                        Lines.circle(e.x,e.y, 30*2+(30*2*Interp.pow2Out.apply(e.fin())));
+                    })),
+                    deliverLoadingShoot = new Effect(30f, e -> {
+                        color(AquaStatuses.loading.applyColor.a(Interp.pow2In.apply(e.fout())));
+                        randLenVectors(e.id, 7, 20, e.rotation, 12f, (x, y) -> {
+                            lineAngle(e.x + x, e.y + y, Mathf.angle(x, y), e.fout() * 9f);
+                        });
+                    }),
+                    fasterApply = new Effect(40f, e -> {
+                        color(AquaStatuses.faster.applyColor);
 
+                        randLenVectors(e.id, 4, 1f + e.fin() * 4f, (x, y) -> {
+                            Fill.square(e.x + x, e.y + y, e.fslope() * 1.1f, 45f);
+                        });
+                    }),
+                    toughApply = new Effect(40f, e -> {
+                        color(AquaStatuses.tough.applyColor);
+
+                        randLenVectors(e.id, 4, 1f + e.fin() * 4f, (x, y) -> {
+                            Fill.circle(e.x + x, e.y + y, e.fslope() * 1.1f);
+                        });
+                    }),
+                    loadingApply = new Effect(40f, e -> {
+                        color(AquaStatuses.faster.applyColor);
+                        randLenVectors(e.id, 7, 10, e.rotation, 360, (x, y) -> {
+                            lineAngle(e.x + x, e.y + y, Mathf.angle(x, y), e.fout() * 5f);
+                        });
+                    }),
+
+                        loadingRing = new SeqEffect(new Effect(25, e->{
+                        Draw.color(AquaStatuses.loading.applyColor.a(0.6f));
+                        Lines.stroke(2.5f);
+                        Lines.circle(e.x,e.y, 30*2*Interp.pow2Out.apply(e.fin()));
+                        TextureRegion reg = Core.atlas.find("aquarion-soft-circle-inv");
+                        Draw.alpha(Interp.pow2Out.apply(e.fout())*0.6f);
+                        Draw.rect(reg,e.x,e.y, 30*4*Interp.pow2Out.apply(e.fin()),30*4*Interp.pow2Out.apply(e.fin()),0);
+                    }), new Effect(30, e->{
+                        Draw.color(AquaStatuses.loading.applyColor.a(0.6f), Color.white, e.fin());
+                        Lines.stroke(2.5f*e.fout());
+                        Lines.circle(e.x,e.y, 30*2+(30*2*Interp.pow2Out.apply(e.fin())));
+                    })),
     hitBulletColor1 = new Effect(14, e -> {
                 color(Color.white, e.color, e.fin());
 

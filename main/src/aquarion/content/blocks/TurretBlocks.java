@@ -1,6 +1,7 @@
 package aquarion.content.blocks;
 
 import aquarion.content.*;
+import aquarion.content.AquaTemplates.AquaLiquidTurretTemplate;
 import aquarion.world.blocks.turrets.AquaPowerTurret;
 import aquarion.world.blocks.turrets.ItemPointDefenseTurret;
 import aquarion.world.drawers.AquaDrawTurret;
@@ -53,7 +54,7 @@ import static mindustry.gen.Sounds.*;
 import static mindustry.type.ItemStack.with;
 
 public class TurretBlocks {
-    public static Block javelin, aftershock, suffocate,concuss, volt, grace, perforate, finite, mayhem, illustrate, acquit, clobber, reconstitution, flagellate, truncate, thrash, dislocate, refraction, confront, focus, douse, pelt, point, vector, sentry, maelstrom, Foment, redact, torrefy,
+    public static Block javelin, aftershock, suffocate,concuss, volt, grace, perforate, finite, mayhem, illustrate,deliver, acquit, clobber, reconstitution, flagellate, truncate, thrash, dislocate, refraction, confront, focus, douse, pelt, point, vector, sentry, maelstrom, Foment, redact, torrefy,
       blaze, ensign, hack, overbear;
     public static <T extends UnlockableContent> void overwrite(UnlockableContent target, Cons<T> setter) {
         setter.get((T) target);
@@ -1162,6 +1163,22 @@ public class TurretBlocks {
                     AquaLiquids.fluorine, maelstromFluorine
             );
 
+        }};
+        deliver = new AquaLiquidTurretTemplate("deliver") {{
+            requirements(Category.turret, with(copper, 450, concrete, 200, metaglass, 250));
+            size = 4;
+            commandable = true;
+            targetAllied = true;
+            range = 320;
+            reload = 240;
+            shootSound = shootLancer;
+            rotateSpeed = 2.5f;
+            // For some reason LiquidTurrets have their own smoke effect...
+            // Setting to null lets the bullets have their own
+            smokeEffect = null;
+            ammo(ammonia, AquaBullets.deliveryAmmonia,
+                    argon, deliveryArgon,
+                    methane, AquaBullets.deliveryMethane);
         }};
         torrefy = new LaserTurret("torrefy") {{
             requirements(Category.turret, with(copper, 3000, steel, 1500, ferrosilicon, 900, lead, 4000, metaglass, 2000));
