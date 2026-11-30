@@ -1,6 +1,7 @@
 package aquarion.content;
 
 import aquarion.world.blocks.turrets.AquaItemTurret;
+import aquarion.world.blocks.turrets.AquaLiquidTurret;
 import aquarion.world.graphics.AquaFx;
 import mindustry.content.Fx;
 import mindustry.content.Planets;
@@ -14,6 +15,16 @@ public class AquaTemplates {
         public AquaItemTurretTemplate(String name) {
             super(name);
             shownPlanets.addAll(fakeSerpulo, fakeErekir ,tantros2, qeraltar);
+            squareSprite = false;
+            outlineColor = tantDarkestTone;
+            destroyEffect = new MultiEffect(AquaFx.factoryDestroy, Fx.dynamicExplosion);
+        }
+    }
+
+    public static class AquaLiquidTurretTemplate extends AquaLiquidTurret {
+        public AquaLiquidTurretTemplate(String name){
+            super(name);
+            shownPlanets.addAll(fakeSerpulo, fakeErekir, tantros2, qeraltar);
             squareSprite = false;
             outlineColor = tantDarkestTone;
             destroyEffect = new MultiEffect(AquaFx.factoryDestroy, Fx.dynamicExplosion);

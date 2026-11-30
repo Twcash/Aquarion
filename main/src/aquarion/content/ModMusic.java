@@ -136,7 +136,7 @@ public class ModMusic {
         realLand = Musics.land;
         betterFine = Vars.tree.loadMusic("better-fine");
         realFine = Musics.fine;
-        knightMusic = Core.audio.newMusic(Vars.tree.get("music/march.wav"));
+        knightMusic = Core.audio.newMusic(Vars.tree.get("music/march.ogg"));
         knightPauseMusic = Core.audio.newMusic(Vars.tree.get("music/boss/oh-the-horror.ogg"));
         knightMusic.setLooping(true);
         knightPauseMusic.setLooping(true);

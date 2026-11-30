@@ -3,16 +3,14 @@ package aquarion.content.blocks;
 import aquarion.content.AquaStatuses;
 import aquarion.world.AI.NewMissileAI;
 import aquarion.world.MultiBlockLib.drawrr.DrawRegionRotated;
-import aquarion.world.blocks.defense.AquaWall;
-import aquarion.world.blocks.defense.MissileBlock;
-import aquarion.world.blocks.defense.NukeBlock;
-import aquarion.world.blocks.defense.StatusProjector;
+import aquarion.world.blocks.defense.*;
 import aquarion.world.blocks.payload.ReagentMix;
 import aquarion.world.blocks.radioloy.RadioactiveBlock;
 import aquarion.world.graphics.AquaFx;
 import aquarion.world.graphics.AquaPal;
 import arc.graphics.Color;
 import arc.graphics.g2d.Lines;
+import arc.math.Mathf;
 import mindustry.content.Fx;
 import mindustry.content.Items;
 import mindustry.content.Liquids;
@@ -413,6 +411,13 @@ public class DefenseBlocks {
             requirements(Category.defense, with(chalkalloy, 6));
             health = 110 * 4;
         }};
+        chalkalloyWallLarge = new Wall("chalkalloy-wall-large"){{
+            shownPlanets.addAll(Planets.serpulo, fakeSerpulo);
+            requirements(Category.defense, ItemStack.mult(chalkalloyWall.requirements, 4));
+            health = 110 * 4 * 4;
+            size = 2;
+        }};
+
         ferricWall = new Wall("ferric-wall"){{
             shownPlanets.addAll(Planets.serpulo, fakeSerpulo);
             requirements(Category.defense, with(ferricMatter, 6));
@@ -462,7 +467,7 @@ public class DefenseBlocks {
             consumePower(7);
         }};
         RecoveryProjector = new StatusProjector("recovery-projector"){{
-            requirements(Category.effect, ItemStack.with(silicon, 250, copper, 1000, metaglass, 200));
+            requirements(Category.effect, ItemStack.with(ferricMatter, 250, silicon, 300, concrete , 200));
             size = 2;
             effect =  AquaStatuses.recovery;
             reload = 240;
@@ -474,26 +479,23 @@ public class DefenseBlocks {
             consumeLiquid(ammonia, 1);
             consumePower(2);
         }};
-        chalkalloyWallLarge = new Wall("chalkalloy-wall-large"){{
-            shownPlanets.addAll(Planets.serpulo, fakeSerpulo);
-            requirements(Category.defense, ItemStack.mult(chalkalloyWall.requirements, 4));
-            health = 110 * 4 * 4;
-            size = 2;
-        }};
         thoriumCube = new RadioactiveBlock("thorium-cube"){{
             requirements(Category.defense, ItemStack.with(thorium, 60));
             size = 1;
         }};
-
-        forceGenerator = new ForceProjector("force-generator"){{
+        forceGenerator = new ForceGenerator("force-generator"){{
             requirements(Category.effect, ItemStack.with(silicon, 250, copper, 1000, metaglass, 200));
             size = 3;
             squareSprite = false;
-            consumeLiquid(Liquids.water, 2);
-            consumePower(9);
+            consumeLiquid(Liquids.water, 5);
+            consumePower(4);
             shieldHealth = 1500;
             cooldownBrokenBase = 2f;
             cooldownNormal = 0.5f;
+            rotateBoostAmount = 45;
+            phaseRadiusBoost = 80* Mathf.sqrt(2);
+            itemConsumer = consumeItem(minium, 1).boost();
+            phaseUseTime = 120;
             radius = 200;
             sides = 4;
             destroyEffect = new MultiEffect(Fx.dynamicExplosion, AquaFx.factoryDestroy);
