@@ -121,8 +121,10 @@ public class AquaLoader extends Mod {
             aquarionIconLoader.loadIcons();
             aquarion.ui.WavePayloadEditor.install();
 
-            if (Core.atlas.has("aquarion-icon-refinery")) Icon.icons.put("refinery", new TextureRegionDrawable(Core.atlas.find("aquarion-icon-refinery")));
-            if (Core.atlas.has("aquarion-icon-heat")) Icon.icons.put("heat", new TextureRegionDrawable(Core.atlas.find("aquarion-icon-heat")));
+            //Category names are also keys in the shared Icon.icons registry. Keep
+            //these custom icons namespaced so they cannot replace vanilla icons.
+            if (Core.atlas.has("aquarion-icon-refinery")) Icon.icons.put("aquarion-refinery", new TextureRegionDrawable(Core.atlas.find("aquarion-icon-refinery")));
+            if (Core.atlas.has("aquarion-icon-heat")) Icon.icons.put("aquarion-heat", new TextureRegionDrawable(Core.atlas.find("aquarion-icon-heat")));
             if (ModSettings.getShowUpdates()) {
                 new AquaUpdate().check(AquaLoader.class);
             }

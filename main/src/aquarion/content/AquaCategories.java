@@ -44,9 +44,9 @@ public class AquaCategories {
                 Field ordinalField = Enum.class.getDeclaredField("ordinal");
                 long ordinalOffset = (long) objectFieldOffset.invoke(unsafe, ordinalField);
 
-                putObject.invoke(unsafe, refinery, nameOffset, "refinery");
+                putObject.invoke(unsafe, refinery, nameOffset, "aquarion-refinery");
                 putInt.invoke(unsafe, refinery, ordinalOffset, nextOrdinal);
-                putObject.invoke(unsafe, heat, nameOffset, "heat");
+                putObject.invoke(unsafe, heat, nameOffset, "aquarion-heat");
                 putInt.invoke(unsafe, heat, ordinalOffset, nextOrdinal + 1);
 
                 extended[original.length] = refinery;
@@ -69,8 +69,8 @@ public class AquaCategories {
                 Constructor<Category> constructor = Category.class.getDeclaredConstructor(String.class, int.class);
                 constructor.setAccessible(true);
 
-                refinery = constructor.newInstance("refinery", nextOrdinal);
-                heat = constructor.newInstance("heat", nextOrdinal + 1);
+                refinery = constructor.newInstance("aquarion-refinery", nextOrdinal);
+                heat = constructor.newInstance("aquarion-heat", nextOrdinal + 1);
 
                 extended[original.length] = refinery;
                 extended[original.length + 1] = heat;
