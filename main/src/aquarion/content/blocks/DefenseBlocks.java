@@ -493,8 +493,9 @@ public class DefenseBlocks {
             cooldownBrokenBase = 2f;
             cooldownNormal = 0.5f;
             rotateBoostAmount = 45;
+            itemCapacity = 20;
             phaseRadiusBoost = 80* Mathf.sqrt(2);
-            itemConsumer = consumeItem(minium, 1).boost();
+            itemConsumer = consumeItem(minium, 4).boost();
             phaseUseTime = 120;
             radius = 200;
             sides = 4;
