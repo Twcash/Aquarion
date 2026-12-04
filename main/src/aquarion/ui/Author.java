@@ -30,6 +30,7 @@ public class Author {
                 new Author("ItsKirby", "aquarion.menu.desc_ItsKirby", "https://github.com/ItsKirby69", "ItsKirby", Icon.players, true),
                 new Author("Plooey", "aquarion.menu.desc_Thinkerdoodle", "https://github.com/BSp-2", "thinkerdoodle", Icon.players, true),
                 new Author("Jamespire", "aquarion.menu.desc_Leo", "", "Leo", Icon.players, false),
+                new Author("MASTERZSS", "aquarion.menu.desc_MASTERZSS", "https://github.com/X4MASTER", "MASTERZSS", Icon.players, true),
                 new Author("Leo", "aquarion.menu.desc_Leo", "https://github.com/Leo-MathGuy", "Leo", Icon.players, true),
                 new Author("Mythril", "aquarion.menu.desc_Mythril", "https://github.com/Mythril382", "Mythril", Icon.players, true),
                 new Author("Andromeda-Galaxy29", "aquarion.menu.desc_Andromeda-Galaxy29", "https://github.com/Andromeda-Galaxy29", "Andromeda-Galaxy29", Icon.players, true),
@@ -41,8 +42,8 @@ public class Author {
                 new Author("Norax", "aquarion.menu.desc_Norax", "https://github.com/Noraxx1", "Norax", Icon.players, true),
                 new Author("Lordshen", "aquarion.menu.desc_Norax", "", "", Icon.players, false),
                 new Author("cattomancer", "aquarion.menu.desc_Norax", "", "", Icon.players, false),
-                new Author("ashes", "aquarion.menu.desc_Norax", "", "", Icon.players, false),
-                new Author("MASTERZSS", "aquarion.menu.desc_MASTERZSS", "https://github.com/X4MASTER", "MASTERZSS", Icon.players, true)
+                new Author("ashes", "aquarion.menu.desc_Norax", "", "", Icon.players, false)
+            
             );
     }
 }
