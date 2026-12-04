@@ -2,8 +2,10 @@ package aquarion.world.type;
 
 import aquarion.ui.AquaBarHelpers;
 import aquarion.world.Uti.AquaStats;
+import aquarion.world.blocks.AlternativeBuildCosts;
 import aquarion.world.blocks.AquaBlock;
 import aquarion.world.consumers.AquaConsume;
+import aquarion.world.items.AquaItemEntity;
 import arc.Core;
 import arc.graphics.Color;
 import arc.graphics.g2d.Draw;
@@ -12,14 +14,17 @@ import arc.math.Mathf;
 import arc.math.geom.Geometry;
 import arc.struct.EnumSet;
 import arc.struct.Seq;
-import arc.util.*;
+import arc.util.Eachable;
+import arc.util.Nullable;
+import arc.util.Time;
+import arc.util.Tmp;
 import arc.util.io.Reads;
 import arc.util.io.Writes;
 import mindustry.Vars;
 import mindustry.content.Fx;
-import mindustry.entities.Damage;
 import mindustry.entities.Effect;
 import mindustry.entities.units.BuildPlan;
+import mindustry.game.Team;
 import mindustry.gen.Building;
 import mindustry.gen.Sounds;
 import mindustry.graphics.Drawf;
@@ -33,9 +38,7 @@ import mindustry.ui.Bar;
 import mindustry.world.Tile;
 import mindustry.world.blocks.heat.HeatBlock;
 import mindustry.world.blocks.heat.HeatConsumer;
-import mindustry.world.blocks.heat.HeatProducer;
 import mindustry.world.blocks.liquid.Conduit.ConduitBuild;
-import mindustry.world.blocks.production.GenericCrafter;
 import mindustry.world.consumers.*;
 import mindustry.world.draw.DrawBlock;
 import mindustry.world.draw.DrawDefault;
@@ -76,6 +79,14 @@ public class AquaGenericCrafter extends AquaBlock implements AquaBarHelpers.Cust
     public boolean boostAffectSpeedANDoutput = false;
     public float craftTime = 80;
     public Attribute envAttribute;
+    /** Floor attribute that scales crafting speed and continuous output. */
+    public @Nullable Attribute attribute;
+    public float attributeBaseEfficiency = 1f;
+    /** Minimum base efficiency plus raw footprint attribute required for placement. */
+    public float minAttributeEfficiency = -1f;
+    public float attributeBoostScale = 1f;
+    public float maxAttributeBoost = 1f;
+    public boolean displayAttributeEfficiency = true;
     public Effect craftEffect = Fx.none;
     public Effect updateEffect = Fx.none;
     public float updateEffectChance = 0.04f;
@@ -110,6 +121,27 @@ public class AquaGenericCrafter extends AquaBlock implements AquaBarHelpers.Cust
         flags = EnumSet.of(BlockFlag.factory);
         drawArrow = false;
     }
+
+    private float attributeEfficiency(float sum){
+        return attributeBaseEfficiency + Math.min(maxAttributeBoost, attributeBoostScale * sum);
+    }
+
+    @Override
+    public boolean canPlaceOn(Tile tile, Team team, int rotation){
+        return super.canPlaceOn(tile, team, rotation) && (attribute == null ||
+            attributeBaseEfficiency + tile.getLinkedTilesAs(this, tempTiles)
+                .sumf(other -> other.floor().attributes.get(attribute)) >= minAttributeEfficiency);
+    }
+
+    @Override
+    public void drawPlace(int x, int y, int rotation, boolean valid){
+        super.drawPlace(x, y, rotation, valid);
+        if(attribute != null && displayAttributeEfficiency && attributeBoostScale > 0f){
+            float efficiency = attributeEfficiency(sumAttribute(attribute, x, y));
+            drawPlaceText(Core.bundle.format("bar.efficiency", (int)(efficiency * 100f)), x, y, valid);
+        }
+    }
+
     @Override
     public void setStats(){
         stats.timePeriod = craftTime;
@@ -124,6 +156,14 @@ public class AquaGenericCrafter extends AquaBlock implements AquaBarHelpers.Cust
         }
         if(outputLiquids != null){
             stats.add(Stat.output, StatValues.liquids(1f, outputLiquids));
+        }
+        if(shareInputLiquids || shareOutputLiquids){
+            String sharing = shareInputLiquids && shareOutputLiquids ? "both" : shareInputLiquids ? "inputs" : "outputs";
+            stats.add(AquaStats.liquidSharing, Core.bundle.get("stat.liquid-sharing." + sharing));
+        }
+        if(attribute != null){
+            stats.add(attributeBaseEfficiency <= 0.0001f ? Stat.tiles : Stat.affinities,
+                attribute, floating, attributeBoostScale * size * size, !displayAttributeEfficiency);
         }
         //Heat does not have the ability to affect item output.
         if(hasHeat){
@@ -177,12 +217,19 @@ public class AquaGenericCrafter extends AquaBlock implements AquaBarHelpers.Cust
         if (makesHeat) {
             stats.add(Stat.output, heatOutput, StatUnit.heatUnits);
         };
+        AlternativeBuildCosts.applyStats(this);
     }
 
 @Override
     public void setBars(){
         super.setBars();
         removeBar("liquid");
+
+        if(attribute != null && displayAttributeEfficiency && attributeBoostScale > 0f){
+            addBar("efficiency", (AquaGenericCrafterBuild build) -> new Bar(
+                () -> Core.bundle.format("bar.efficiency", (int)(build.attributeMultiplier() * 100f)),
+                () -> Pal.lightOrange, build::attributeMultiplier));
+        }
 
         if(hasHeat && heatRequirement != 0f){
             removeBar("heat");
@@ -363,12 +410,35 @@ public class AquaGenericCrafter extends AquaBlock implements AquaBarHelpers.Cust
         }
     }
 
-    public class AquaGenericCrafterBuild extends Building implements HeatConsumer{
+    public class AquaGenericCrafterBuild extends Building implements HeatConsumer, AlternativeBuildCosts.CostChoiceReceiver, AquaItemEntity.Container{
+        private final Seq<AquaItemEntity> trackedItems = new Seq<>();
         public float progress;
         public float totalProgress;
         public float warmup;
         public float[] sideHeat = new float[4];
         public float heat = 0f;
+        private ItemStack constructionCost;
+        private float attributeSum;
+
+        @Override
+        public Seq<AquaItemEntity> aquaItemEntities(){
+            return trackedItems;
+        }
+
+        @Override
+        public void handleItem(Building source, Item item){
+            AquaItemEntity.receive(this, source, item, items, trackedItems);
+        }
+
+        @Override
+        public void setBuildCostStack(ItemStack stack){
+            constructionCost = stack == null ? null : stack.copy();
+        }
+
+        @Override
+        public ItemStack buildCostStack(){
+            return constructionCost == null ? null : constructionCost.copy();
+        }
 
         @Override
         public void draw(){
@@ -431,6 +501,7 @@ public class AquaGenericCrafter extends AquaBlock implements AquaBarHelpers.Cust
         }
         @Override
         public void updateTile(){
+            AquaItemEntity.update(trackedItems, items, edelta());
             if(hasHeat){
                 heat = calculateHeat(sideHeat);
             }
@@ -480,11 +551,32 @@ public class AquaGenericCrafter extends AquaBlock implements AquaBarHelpers.Cust
             if (makesHeat) {
                 heat = Mathf.approachDelta(heat, heatOutput * efficiency, warmupRate * delta());
             };
+            AquaItemEntity.reconcile(items, trackedItems);
         }
         @Override
+        public void onProximityUpdate(){
+            super.onProximityUpdate();
+            if(attribute != null) attributeSum = sumAttribute(attribute, tile.x, tile.y);
+        }
+
+        @Override
+        public void pickedUp(){
+            super.pickedUp();
+            if(attribute != null){
+                attributeSum = 0f;
+                warmup = 0f;
+            }
+        }
+
+        private float attributeMultiplier(){
+            return attribute == null ? 1f : Mathf.maxZero(attributeEfficiency(attributeSum) + attribute.env());
+        }
+
+        @Override
         public float getProgressIncrease(float baseTime){
+            float increase = super.getProgressIncrease(baseTime) * attributeMultiplier();
             if(ignoreLiquidFullness){
-                return super.getProgressIncrease(baseTime);
+                return increase;
             }
             float scaling = 1f, max = 1f;
             if(outputLiquids != null){
@@ -496,7 +588,7 @@ public class AquaGenericCrafter extends AquaBlock implements AquaBarHelpers.Cust
                     max = Math.max(max, value);
                 }
             }
-            return super.getProgressIncrease(baseTime) * (dumpExtraLiquid ? Math.min(max, 1f) : scaling);
+            return increase * (dumpExtraLiquid ? Math.min(max, 1f) : scaling);
         }
 
 
@@ -551,6 +643,10 @@ public class AquaGenericCrafter extends AquaBlock implements AquaBarHelpers.Cust
         }
         @Override
         public void offload(Item item) {
+            offload(item, 0);
+        }
+
+        public void offload(Item item, int entityData) {
             this.produced(item, 1);
             int dump = this.cdump;
 
@@ -558,14 +654,13 @@ public class AquaGenericCrafter extends AquaBlock implements AquaBarHelpers.Cust
                 this.incrementDump(this.proximity.size);
                 Building other = (Building)this.proximity.get((i + dump) % this.proximity.size);
                 if (other.acceptItem(this, item) && this.canDump(other, item)) {
-                    if(item.radioactivity > 0) Damage.damage(x,y, block.size * 2f, item.radioactivity/10f);
                     if(Mathf.chance(0.05f)) Fx.smoke.at(this);
-                    other.handleItem(this, item);
+                    AquaItemEntity.handleProduced(this, other, item, entityData);
                     return;
                 }
             }
 
-            this.handleItem(this, item);
+            AquaItemEntity.handleProduced(this, this, item, entityData);
         }
         public float liquidEff(){
             return ((AquaBlock)block).getEfficiency(this, ConsumeLiquidBase.class);
@@ -578,7 +673,6 @@ public class AquaGenericCrafter extends AquaBlock implements AquaBarHelpers.Cust
         public void dumpOutputs(){
             if(outputItems != null && timer(timerDump, dumpTime / timeScale)){
                 for(ItemStack output : outputItems){
-                    if(output.item.radioactivity > 0) Damage.damage(x,y, block.size * 2f, output.item.radioactivity/10f);
                     if(output.item.radioactivity > 0 && Mathf.chance(0.05f)) Fx.smoke.at(this);
                     dump(output.item);
                 }
@@ -595,13 +689,18 @@ public class AquaGenericCrafter extends AquaBlock implements AquaBarHelpers.Cust
             }
         }
         public void dumpInputs(Liquid liquid, float amount) {
-            if(liquid != outputLiquid.liquid){
-                for(LiquidStack liq:outputLiquids){
-                    if(liquid == liq.liquid) return;
+            if(outputLiquids != null){
+                for(LiquidStack output : outputLiquids){
+                    if(liquid == output.liquid) return;
                 }
-                for(int i = 0; i < proximity.size; i++){
-                    if(proximity.get(i).block == this.block) moveLiquid(proximity.get(i), liquid);
-                }
+            }
+
+            for(Building neighbor : proximity){
+                if(neighbor.block != block || neighbor.team != team) continue;
+
+                // Equalize the input buffers without applying conduit pressure or output directions.
+                float flow = (liquids.get(liquid) - neighbor.liquids.get(liquid)) / 2f;
+                if(flow > 0.0001f) transferLiquid(neighbor, flow, liquid);
             }
         }
 
@@ -668,6 +767,14 @@ public class AquaGenericCrafter extends AquaBlock implements AquaBarHelpers.Cust
             write.f(progress);
             write.f(warmup);
             if(legacyReadWarmup) write.f(0f);
+            write.s((short)(constructionCost == null ? -1 : constructionCost.item.id));
+            write.i(constructionCost == null ? -1 : constructionCost.amount);
+            AquaItemEntity.write(write, trackedItems);
+        }
+
+        @Override
+        public byte version(){
+            return 2;
         }
         public float lastOpacity = 0;
 
@@ -679,6 +786,13 @@ public class AquaGenericCrafter extends AquaBlock implements AquaBarHelpers.Cust
             progress = read.f();
             warmup = heat = read.f();
             if(legacyReadWarmup) read.f();
+            if(revision >= 1){
+                short itemId = read.s();
+                int itemAmount = read.i();
+                constructionCost = itemId < 0 || itemAmount < 0 ? null : new ItemStack(Vars.content.item(itemId), itemAmount);
+            }
+            if(revision >= 2) AquaItemEntity.read(read, trackedItems);
+            AquaItemEntity.reconcile(items, trackedItems);
         }
     }
     public class AquaGenericCrafterProducerBuild extends AquaGenericCrafterBuild implements HeatBlock{
@@ -693,3 +807,4 @@ public class AquaGenericCrafter extends AquaBlock implements AquaBarHelpers.Cust
         }
     }
 }
+

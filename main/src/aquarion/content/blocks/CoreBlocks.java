@@ -2,6 +2,9 @@ package aquarion.content.blocks;
 
 import aquarion.content.*;
 import aquarion.world.blocks.core.AquaCoreBlock;
+import aquarion.world.blocks.core.SpecializationCatalyst;
+import aquarion.world.blocks.core.TrackedStorageBlock;
+import aquarion.world.blocks.AlternativeBuildCosts;
 import aquarion.world.blocks.core.Bomb;
 import aquarion.world.blocks.core.InfomaticBlock;
 import aquarion.world.blocks.core.OverclockProjector;
@@ -12,18 +15,11 @@ import aquarion.world.blocks.defense.deflectorShield;
 import aquarion.world.blocks.logic.BinaryChannel;
 import aquarion.world.blocks.logic.BinarySplitter;
 import aquarion.world.blocks.logic.StorageReader;
-import aquarion.world.blocks.logic.toggler;
-import aquarion.world.blocks.neoplasia.DefensiveNeoplasiaBlock;
-import aquarion.world.blocks.neoplasia.GenericNeoplasiaBlock;
-import aquarion.world.blocks.neoplasia.NeoplasmHeart;
-import aquarion.world.blocks.neoplasia.NeoplasiaGraph;
-import aquarion.world.blocks.neoplasia.NeoplasmTreeBase;
-import aquarion.world.blocks.neoplasia.NeoplasmTurret;
-import aquarion.world.blocks.neoplasia.NeoplasmVein;
+import aquarion.world.blocks.logic.Toggler;
+import aquarion.world.blocks.neoplasia.*;
 import aquarion.world.entities.bullet.NeoplasmGlobBulletType;
-import aquarion.world.blocks.neoplasia.NeoplasiaproductionBlock;
+import aquarion.world.entities.bullet.TentacleBulletType;
 import aquarion.world.AI.PopperAI;
-import aquarion.world.content.AquaItem;
 import aquarion.world.graphics.AquaFx;
 import arc.func.Cons;
 import arc.graphics.Color;
@@ -32,18 +28,13 @@ import mindustry.content.*;
 import mindustry.ctype.UnlockableContent;
 import mindustry.entities.Effect;
 import mindustry.entities.effect.MultiEffect;
+import mindustry.gen.Sounds;
 import mindustry.type.Category;
 import mindustry.type.ItemStack;
 import mindustry.world.Block;
 import mindustry.world.blocks.defense.BuildTurret;
 import mindustry.world.blocks.environment.OverlayFloor;
-import mindustry.world.blocks.logic.MessageBlock;
-import mindustry.world.blocks.production.GenericCrafter;
-import mindustry.world.blocks.sandbox.ItemSource;
-import mindustry.world.blocks.sandbox.LiquidSource;
-import mindustry.world.blocks.sandbox.PowerSource;
 import mindustry.world.blocks.storage.CoreBlock;
-import mindustry.world.blocks.storage.StorageBlock;
 import mindustry.world.meta.BuildVisibility;
 import mindustry.world.meta.Env;
 
@@ -59,44 +50,24 @@ import static mindustry.type.ItemStack.with;
 
 
 public class CoreBlocks {
-    public static Block bomb, dPowerSource, dItemSource, dLiquidSource, speaker, toggler, splitter, channel, storageReader, merger, buzzSaw, coreReception, infomatic, mendPyre, mendSubstation, mendPylon, cache, coreCuesta, overClockProjector,
-            coreEscarpment, laboratory, petal, reconstruct,  corePike, buildCairn, constructionTower, crate, deflectorWell,             neoplasiaMass, OreSlurper, oreSlurperer, oresplurpererer, callus, thicBlob, enzyme, heart, vein, tree, neoplasmBlobber, researchVoider;
+    public static Block bomb, toggler, splitter, channel, storageReader, merger, buzzSaw, coreReception, infomatic, mendPyre, mendSubstation, mendPylon, cache, coreCuesta, overClockProjector,
+            coreEscarpment, laboratory, petal, reconstruct, specializationCatalyst,  corePike, buildCairn, constructionTower, crate, deflectorWell,blister, liquidSlurper, neoplasiaMass, OreSlurper, oreSlurperer, oresplurpererer, callus, thicBlob, enzyme, heart, vein, tree, tentaclePit, largeTentaclePit, neoplasmBlobber, largeBlobber, researchVoider;
 
     public static <T extends UnlockableContent> void overwrite(UnlockableContent target, Cons<T> setter) {
         setter.get((T) target);
     }
 
     public static void loadContent() {
+
         infomatic = new InfomaticBlock("infomatic"){{
             requirements(Category.logic, with(silicon, 10));
             canOverdrive = false;
             size = 1;
         }};
-        speaker = new InfomaticBlock("speaker"){{
-            requirements(Category.logic, BuildVisibility.worldProcessorOnly, with());
-            size = 1;
-            privileged = true;
-            targetable = false;
-        }};
-        dPowerSource = new PowerSource("defunct-power-source"){{
-            requirements(Category.logic, BuildVisibility.worldProcessorOnly, with());
-            size = 1;
-            privileged = true;
-            targetable = false;
-        }};
-        dLiquidSource = new LiquidSource("defunct-liquid-source"){{
-            requirements(Category.logic, BuildVisibility.worldProcessorOnly, with());
-            size = 1;
-            privileged = true;
-            targetable = false;
-        }};
-        dItemSource = new ItemSource("defunct-item-source"){{
-            requirements(Category.logic, BuildVisibility.worldProcessorOnly, with());
-            size = 1;
-            privileged = true;
-            targetable = false;
-        }};
-        toggler = new toggler("toggler"){{
+
+
+
+        toggler = new Toggler("toggler"){{
             requirements(Category.logic, with(silicon, 10, graphite, 5));
             size = 1;
         }};
@@ -134,7 +105,7 @@ public class CoreBlocks {
             bannedFloor  = EnvironmentBlocks.rubble.asFloor();
             targetFloor = EnvironmentBlocks.rubble.asFloor();
         }};
-        cache = new StorageBlock("cache") {{
+        cache = new TrackedStorageBlock("cache") {{
             requirements(Category.effect, with(aluminum, 160, silicon, 150, ferricMatter, 300));
             itemCapacity = 900;
             coreMerge = true;
@@ -146,7 +117,7 @@ public class CoreBlocks {
             envDisabled = Env.none;
             //drawer = new DrawMulti(new DrawBetterRegion("-shadow"){{layer = shadow;drawIcon = false;}}, new DrawDefault());
         }};
-        crate = new StorageBlock("crate") {{
+        crate = new TrackedStorageBlock("crate") {{
             requirements(Category.effect, with(cupronickel, 400, silicon, 800));
             itemCapacity = 150;
             coreMerge = false;
@@ -195,6 +166,16 @@ public class CoreBlocks {
             envEnabled |= Env.terrestrial | Env.underwater;
             envDisabled = Env.none;
         }};
+        specializationCatalyst = new SpecializationCatalyst("specialization-catalyst"){{
+            requirements(Category.effect, with(silicon, 900, graphite, 600, copper, 250, metaglass, 400));
+            size = 3;
+            squareSprite = false;
+            envEnabled |= Env.terrestrial | Env.underwater;
+            envDisabled = Env.none;
+            plans.add(new UnitPlan(AquaUnitTypes.simplify, 120f, with(metaglass, 90, silicon, 150, graphite, 50)));
+            plans.add(new UnitPlan(AquaUnitTypes.multiply, 60f, with(silicon, 100, copper, 100, graphite, 20)));
+            plans.add(new UnitPlan(AquaUnitTypes.quantify, 90f, with(graphite, 100, silicon, 200,lead, 150)));
+        }};
         buildCairn = new BuildTurret("build-cairn") {{
             requirements(Category.effect, with(silicon, 120, copper, 50));
             size = 2;
@@ -238,6 +219,7 @@ public class CoreBlocks {
             consumePower(0.75f);
             consumeItem(Items.silicon).boost();
             range = 26;
+            phaseBoost = 2f;
             phaseRangeBoost = 3f;
             destroyEffect = new MultiEffect(Fx.dynamicExplosion, AquaFx.factoryDestroy);
             healAmount = 250;
@@ -257,8 +239,6 @@ public class CoreBlocks {
             reload = 240;
             healAmount = 300;
             destroyEffect = new MultiEffect(Fx.dynamicExplosion, AquaFx.factoryDestroy);
-            phaseBoost = 0;
-            phaseRangeBoost = 0;
             liquidCapacity = 60;
             researchCostMultiplier = 0;
         }};
@@ -274,8 +254,6 @@ public class CoreBlocks {
             healAmount = 500;
             squareSprite = false;
             reload = 120;
-            phaseBoost = 0;
-            phaseRangeBoost = 0;
             lightningRange = 50;
             destroyEffect = new MultiEffect(Fx.dynamicExplosion, AquaFx.factoryDestroy);
             liquidCapacity = 700;
@@ -312,15 +290,19 @@ public class CoreBlocks {
             range = 180;
         }};
         neoplasiaMass = new GenericNeoplasiaBlock("neoplasia-mass") {{
+            veinCandidate = true;
             requirements(Category.effect, with(silicon, 1));
             buildVisibility = BuildVisibility.sandboxOnly;
             base = this;
-            itemCapacity = 8;
+            itemCapacity = 20;
             perItemCapacity = true;
             burstThresholdFraction = 0.55f;
             emptyUpgrade = (GenericNeoplasiaBlock) thicBlob;
             emptyUpgradeCost = 800;
             oreUpgrade = (GenericNeoplasiaBlock) (OreSlurper = new NeoplasiaproductionBlock("ore-slurper") {{
+                selfGrowRate = 2f;
+                oreGrowBonus = 1f;
+                massExportRate = 1f;
                 requirements(Category.effect, with(silicon, 1));
                 maxAmount = 1600;
                 itemCapacity = 50;
@@ -333,7 +315,9 @@ public class CoreBlocks {
                     requirements(Category.effect, with(silicon, 1));
                     burstDelay = 100;
                     burstLength = 15;
-                    selfGrowRate = 1.5f;
+                    selfGrowRate = 6f;
+                    oreGrowBonus = 3f;
+                    massExportRate = 3f;
                     itemCapacity = 60;
                     perItemCapacity = true;
                     burstThresholdFraction = 0.95f;
@@ -342,14 +326,16 @@ public class CoreBlocks {
                     cost = 1500;
                     baseSize = 20;
                     oreUpgrade = (GenericNeoplasiaBlock) (oresplurpererer = new NeoplasiaproductionBlock("ore-slurpererer") {{
-                        maxAmount = 2500;
+                        maxAmount = 10000;
                         burstDelay = 50;
                         cost = 2500;
                         requirements(Category.effect, with(silicon, 1));
                         burstLength = 15;
                         itemCapacity = 70;
                         perItemCapacity = true;
-                        selfGrowRate = 2.6f;
+                        selfGrowRate = 18f;
+                        oreGrowBonus = 9f;
+                        massExportRate = 9f;
                         itemCost = ItemStack.with(crystal, 20, pearl, 10);
                         bursts = 5;
                         oreUpgrade = null;
@@ -364,19 +350,6 @@ public class CoreBlocks {
                 requirements(Category.effect, with(silicon, 1));
                 baseSize = 16;
             }});
-            shouldEmptyUpgrade = true;
-            emptyUpgrade = null;
-//            emptyUpgrade = (GenericNeoplasiaBlock) (thicBlob = new GenericNeoplasiaBlock("thic-neoplasia-blob") {{
-//                base = (GenericNeoplasiaBlock) neoplasiaMass;
-//                baseSize = 16;
-//                maxAmount = 2500;
-//                itemCapacity = 10;
-//                shouldEmptyUpgrade = false;
-//                oreUpgrade = (GenericNeoplasiaBlock) OreSlurper;
-//                damageUpgrade = (GenericNeoplasiaBlock) callus;
-//                colFrom = Color.valueOf("cf683b");
-//                colTo = Color.valueOf("e2c451");
-//            }});
         }};
         enzyme = new NeoplasiaproductionBlock("enzyme") {{
             requirements(Category.effect, with(silicon, 1));
@@ -388,9 +361,10 @@ public class CoreBlocks {
             base = (GenericNeoplasiaBlock) neoplasiaMass;
             output = new ItemStack(crystal, 1);
             craftCost = 100;
-            oreGrowBonus = 0.01f;
+            oreGrowBonus = 0.25f;
             craftTime = 180;
-            selfGrowRate = 0.01f;
+            selfGrowRate = 0.75f;
+            bursts = 0;
             itemCapacity = 20;
             burstDelay = 50;
             cost = 200;
@@ -409,8 +383,9 @@ public class CoreBlocks {
             base = (GenericNeoplasiaBlock) neoplasiaMass;
             output = new ItemStack(pearl, 2);
             craftCost = 300;
-            oreGrowBonus = 0.01f;
-            selfGrowRate = 0.1f;
+            oreGrowBonus = 0.5f;
+            selfGrowRate = 1.5f;
+            bursts = 0;
             burstThresholdFraction = 0.4f;
             burstDelay = 50;
             cost = 200;
@@ -446,7 +421,7 @@ public class CoreBlocks {
             colFrom = Color.valueOf("8B0000");
             colTo = Color.valueOf("FF6347");
         }};
-        NeoplasiaGraph.heartBlock = (GenericNeoplasiaBlock) heart;
+        NeoplasiaGraph.heartBlock = (NeoplasmHeart) heart;
         NeoplasiaGraph.heartCost = ((NeoplasmHeart) heart).heartCost;
         neoplasmBlobber = new NeoplasmTurret("neoplasm-blobber"){{
             buildVisibility = BuildVisibility.sandboxOnly;
@@ -461,6 +436,32 @@ public class CoreBlocks {
             colTo = Color.valueOf("FF6347");
             requiredTech = 1;
         }};
+        largeBlobber = new NeoplasmTurret("large-blobber"){{
+            requirements(Category.effect, BuildVisibility.sandboxOnly, with(crystal, 6));
+            maxAmount = 1000f;
+            selfGrowRate = 0.02f;
+            baseSize = 20f;
+            base = (GenericNeoplasiaBlock)neoplasiaMass;
+            range = 180f;
+            shootLength = 12f;
+            reloadTime = 120f;
+            shootType = (NeoplasmGlobBulletType)AquaBullets.neoplasmGlob;
+            itemCost = with(crystal, 6);
+            shouldEmptyUpgrade = false;
+            colFrom = Color.valueOf("8B0000");
+            colTo = Color.valueOf("FF6347");
+            requiredTech = 2;
+        }};
+        ((GenericNeoplasiaBlock)neoplasmBlobber).emptyUpgrade = (GenericNeoplasiaBlock)largeBlobber;
+        ((GenericNeoplasiaBlock)neoplasmBlobber).emptyUpgradeCost = 400f;
+        blister = new NeoplasiaBlister("neoplasia-blister"){{
+            base = (GenericNeoplasiaBlock) neoplasiaMass;
+        }};
+        liquidSlurper = new NeoplasmLiquidSlurper("liquid-slurper"){{
+            requirements(Category.effect, with(silicon, 1));
+            base = (GenericNeoplasiaBlock)neoplasiaMass;
+        }};
+        GenericNeoplasiaBlock.liquidSlurperBlock = (NeoplasmLiquidSlurper)liquidSlurper;
         //Holy Jank...
         overwrite(OreSlurper, (NeoplasiaproductionBlock r) -> {
             r.oreUpgrade = (GenericNeoplasiaBlock) oreSlurperer;
@@ -475,7 +476,7 @@ public class CoreBlocks {
         });
         overwrite(oresplurpererer, (NeoplasiaproductionBlock r) -> {
             r.oreUpgrade = null;
-            r.base = (GenericNeoplasiaBlock) thicBlob;
+            r.base = (GenericNeoplasiaBlock) neoplasiaMass;
             r.buildVisibility = BuildVisibility.sandboxOnly;
             r.requiredTech = 2;
         });
@@ -488,34 +489,82 @@ public class CoreBlocks {
         });
         overwrite(neoplasiaMass, (GenericNeoplasiaBlock r) -> {
             r.base = (GenericNeoplasiaBlock) neoplasiaMass;
-            r.shouldEmpty2Upgrade = true;
-            r.empty2Upgrade = (GenericNeoplasiaBlock) vein;
-            r.empty2UpgradeCost = 1000;
+            r.shouldEmpty2Upgrade = false;
+            r.empty2Upgrade = null;
             r.buildVisibility = BuildVisibility.sandboxOnly;
             r.emptyUpgrade = (GenericNeoplasiaBlock) neoplasmBlobber;
             r.emptyUpgradeCost = 200;
+            r.ventBlock = (GenericNeoplasiaBlock) blister;
         });
         GenericNeoplasiaBlock.veinBlock = (GenericNeoplasiaBlock) vein;
         GenericNeoplasiaBlock.itemProducers.put(crystal, (GenericNeoplasiaBlock) enzyme);
         tree = new NeoplasmTreeBase("branching-sprout") {{
-            requirements(Category.effect, with(silicon, 1));
+            requirements(Category.effect, with(crystal, 10, pearl, 2));
+            cost = 750f;
+            itemCost = with(crystal, 10, pearl, 2);
             base = (GenericNeoplasiaBlock) neoplasiaMass;
             maxAmount = 40000;
             selfGrowRate = 2.5f;
             itemCapacity = 30;
+            perItemCapacity = true;
             podCost = 100;
             branchCost = 200;
-            unitGrowTime = 6f;
+            branchInterval = 180f;
+            spacing = 32f;
+            unitGrowTime = 45f * 60f;
+            unitSpawnInterval = 16f * 60f;
             maxPodsPerBranch = 3;
             unitItemCost = new ItemStack[]{new ItemStack(crystal, 2)};
             unitType = AquaUnitTypes.popper;
             spewerType = AquaUnitTypes.spewer;
             spewerChance = 0.3f;
-            maxSpewers = 24;
-            spewerItemCost = new ItemStack[]{new ItemStack(crystal, 2)};
+            spewerItemCost = with(crystal, 4, pearl, 1);
             buildVisibility = BuildVisibility.sandboxOnly;
         }};
         GenericNeoplasiaBlock.treeBlock = (GenericNeoplasiaBlock) tree;
+        tentaclePit = new NeoplasmTentaclePit("tentacle-pit"){{
+            requirements(Category.effect, BuildVisibility.sandboxOnly, with(pearl, 2, crystal, 10));
+            itemCost = with(pearl, 2, crystal, 10);
+            upgradeItemCost = with(pearl, 2, crystal, 10);
+            base = (GenericNeoplasiaBlock)neoplasiaMass;
+            maxAmount = 1500f;
+            baseSize = 16f;
+            shootType = new TentacleBulletType(){{
+                sprite = "aquarion-neoplasia-tentacle";
+                range = 104f;
+                segmentCount = 19;
+                segmentLength = 6f;
+                segmentOffset = 4f;
+                layer = mindustry.graphics.Layer.bullet - 1f;
+                width = 7f;
+                damage = 8f;
+                damageInterval = 2f;
+                lifetime = 90f;
+                collidesTiles = true;
+            }};
+        }};
+        largeTentaclePit = new NeoplasmTentaclePit("large-tentacle-pit"){{
+            requirements(Category.effect, BuildVisibility.sandboxOnly, with(pearl, 4, crystal, 20));
+            itemCost = with(pearl, 4, crystal, 20);
+            base = (GenericNeoplasiaBlock)neoplasiaMass;
+            maxAmount = 3000f;
+            baseSize = 24f;
+            shootType = new TentacleBulletType(){{
+                sprite = "aquarion-large-neoplasia-tentacle";
+                range = 180f;
+                segmentCount = 25;
+                segmentLength = 14;
+                segmentOffset = 16f;
+                layer = mindustry.graphics.Layer.bullet - 1f;
+                width = 9f;
+                damage = 60f;
+                damageInterval = 20f;
+                lifetime = 90f;
+                collidesTiles = true;
+            }};
+        }};
+        ((NeoplasmTentaclePit)tentaclePit).largeVariant = (NeoplasmTentaclePit)largeTentaclePit;
+        GenericNeoplasiaBlock.tentaclePitBlock = (NeoplasmTentaclePit)tentaclePit;
         PopperAI.defaultBlobBlock = (GenericNeoplasiaBlock) neoplasiaMass;
         PopperAI.defaultBlobItems = new ItemStack[]{new ItemStack(crystal, 1)};
         GenericNeoplasiaBlock.itemProducers.put(pearl, (GenericNeoplasiaBlock) petal);
@@ -530,22 +579,23 @@ public class CoreBlocks {
             squareSprite = false;
         }};
         researchVoider = new ResearchVoider("translation-matrix") {{
-            requirements(Category.effect, with(silicon, 1500, nickel, 900, copper, 1000, metaglass, 200));
+            requirements(Category.effect, with(silicon, 1500, lead, 1000));
             size = 5;
             buildVisibility = BuildVisibility.campaignOnly;
             processRate = 1f;
             itemCapacity = 500;
-            ambientSound = AquaSounds.researchLabloop;
+            ambientSound = Sounds.none;
             researchSound = AquaSounds.researchLabVoid;
             consumePower(10f);
             squareSprite = false;
             alwaysUnlocked = true;
             researchCostMultiplier = 0;
         }};
+        AlternativeBuildCosts.register(researchVoider, with(nickel, 900, zinc, 900));
         laboratory = new ResearchVoider("laboratory"){{
             size = 5;
             squareSprite = false;
-            ambientSound = AquaSounds.researchLabloop;
+            ambientSound = Sounds.none;
             researchSound = AquaSounds.researchLabVoid;
             destructible = false;
             consumePower(5);

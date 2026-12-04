@@ -5,6 +5,9 @@ import arc.graphics.Color;
 import arc.graphics.g2d.Draw;
 import arc.graphics.g2d.Lines;
 import arc.math.geom.Rect;
+import arc.struct.Seq;
+import arc.util.io.Reads;
+import arc.util.io.Writes;
 import mindustry.Vars;
 import mindustry.content.Fx;
 import mindustry.gen.Building;
@@ -13,6 +16,7 @@ import mindustry.graphics.Layer;
 import mindustry.type.Item;
 import mindustry.type.ItemStack;
 import mindustry.world.Block;
+import aquarion.world.items.AquaItemEntity;
 
 public class ItemHopper extends Block {
 
@@ -26,28 +30,55 @@ public class ItemHopper extends Block {
         itemCapacity = 10;
         hasItems = true;
         update = true;
+        sync = true;
     }
-    public class HopperBuild extends Building{
+    public class HopperBuild extends Building implements AquaItemEntity.Container{
+        private final Seq<AquaItemEntity> trackedItems = new Seq<>();
+
+        @Override
+        public Seq<AquaItemEntity> aquaItemEntities(){
+            return trackedItems;
+        }
+
         @Override
         public void updateTile(){
+            AquaItemEntity.update(trackedItems, items, edelta());
             tempRect.setCentered(this.x, this.y, size * Vars.tilesize * hitscale);
-            Groups.bullet.intersect(tempRect.x, tempRect.y, tempRect.width, tempRect.height).each(b -> {
-                if (b != null && b.isAdded() && b.data instanceof ItemStack item) {
-                    if (acceptItem(this, item.item)) {
-                        Fx.smoke.at(b.x, b.y);
-                        Fx.smoke.at(x, y);
-                        b.remove();
-                        items.add(item.item, item.amount);
-                    } else {
-                        return;
-                    }
+            Groups.bullet.intersect(tempRect.x, tempRect.y, tempRect.width, tempRect.height, b -> {
+                if(b == null || !b.isAdded() || !(b.data instanceof ItemStack item) || !acceptItem(this, item.item)) return;
+                Fx.smoke.at(b.x, b.y);
+                Fx.smoke.at(x, y);
+                b.absorbed = true;
+                b.remove();
+                if(!Vars.net.client()){
+                    items.add(item.item, item.amount);
+                    for(int i = 0; i < item.amount; i++) AquaItemEntity.addIfTracked(trackedItems, AquaItemEntity.create(item.item));
                 }
             });
             dump();
+            AquaItemEntity.reconcile(items, trackedItems);
         }
         @Override
         public boolean acceptItem(Building source, Item item){
             return source == this && items.get(item) < itemCapacity;
+        }
+
+        @Override
+        public byte version(){
+            return 1;
+        }
+
+        @Override
+        public void write(Writes write){
+            super.write(write);
+            AquaItemEntity.write(write, trackedItems);
+        }
+
+        @Override
+        public void read(Reads read, byte revision){
+            super.read(read, revision);
+            if(revision >= 1) AquaItemEntity.read(read, trackedItems);
+            AquaItemEntity.reconcile(items, trackedItems);
         }
 
         @Override
@@ -65,3 +96,4 @@ public class ItemHopper extends Block {
         }
     }
 }
+

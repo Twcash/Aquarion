@@ -2,13 +2,21 @@ package aquarion.world.blocks.turrets;
 
 import aquarion.ui.AquaBarHelpers;
 import aquarion.world.Uti.AquaStatValues;
+import aquarion.world.blocks.heatBlocks.SharedHeat;
 import aquarion.world.entities.bullet.AquaBulletType;
 import arc.Core;
+import arc.math.geom.Vec2;
+import arc.struct.IntSet;
+import arc.util.io.Reads;
+import arc.util.io.Writes;
 import mindustry.core.World;
 import mindustry.ctype.UnlockableContent;
 import mindustry.entities.Fires;
+import mindustry.entities.Units;
 import mindustry.gen.Fire;
+import mindustry.gen.Unit;
 import mindustry.graphics.Pal;
+import mindustry.io.TypeIO;
 import mindustry.type.LiquidStack;
 import mindustry.ui.Bar;
 import mindustry.world.Tile;
@@ -22,11 +30,18 @@ import mindustry.world.meta.StatUnit;
 
 import static mindustry.Vars.tilesize;
 import static mindustry.Vars.world;
+
 public class AquaItemTurret extends ItemTurret implements AquaBarHelpers.CustomBarHolder {
+    /* If true this turret will be able to extinguish fires if the bullet is applicable*/
     public boolean extinguish = false;
-    public float baseHeatEfficiency = 0; //base efficiency for heat turrets when not heated
+    /* Base Efficiency for heat based turrets.*/
+    public float baseHeatEfficiency = 0;
+    /* If true this turret will not target enemies and will instead target allied UNITS only, not Buildings. */
+     public boolean targetAllied = false;
+
     public AquaItemTurret(String name) {
         super(name);
+        buildType = AquaItemTurretBuild::new;
     }
     @Override
     public void setStats(){
@@ -76,15 +91,49 @@ public class AquaItemTurret extends ItemTurret implements AquaBarHelpers.CustomB
         }
     }
     public class AquaItemTurretBuild extends ItemTurretBuild{
-        //Will crash when the new release of Mindustry is made!!!!
-        public UnlockableContent getAmmoContent(){
-            return ammo.size > 0 ? ((ItemEntry)ammo.peek()).item : null;
+        private Vec2 commandPos;
+
+        @Override
+        public byte version(){
+            return 3;
         }
-        public int maxAmmo(){
-            return maxAmmo;
+
+        @Override
+        public void write(Writes write){
+            super.write(write);
+            TypeIO.writeVecNullable(write, commandPos);
         }
+
+        @Override
+        public void read(Reads read, byte revision){
+            super.read(read, revision);
+            if(revision >= 3){
+                commandPos = TypeIO.readVecNullable(read);
+            }
+        }
+
+        @Override
+        public void onCommand(Vec2 target){
+            commandPos = target.cpy();
+            this.target = unit;
+        }
+
+        @Override
+        public Vec2 getCommandPosition(){
+            return commandPos;
+        }
+
         @Override
         protected void findTarget(){
+            if(commandPos != null){
+                target = commandPos.within(x, y, range()) ? unit : null;
+                return;
+            }
+            if(targetAllied){
+                target = Units.closest(team, x, y, range(), unit ->
+                    unit != null && unit.isValid() && !unit.dead && unit.checkTarget(targetAir, targetGround));
+                return;
+            }
             if(extinguish && peekAmmo() instanceof AquaBulletType bul && bul.extinguishFires){
                 int tx = World.toTile(x), ty = World.toTile(y);
                 Fire result = null;
@@ -95,21 +144,46 @@ public class AquaItemTurret extends ItemTurret implements AquaBarHelpers.CustomB
                         Tile other = world.tile(x + tx, y + ty);
                         var fire = Fires.get(x + tx, y + ty);
                         float dst = fire == null ? 0 : dst2(fire);
-                        //do not extinguish fires on other team blocks
                         if(other != null && fire != null && other.build != this && Fires.has(other.x, other.y) && dst <= range * range && (result == null || dst < mindst) && (other.build == null || other.team() == team)){
                             result = fire;
                             mindst = dst;
                         }
                     }
                 }
-
                 if(result != null){
                     target = result;
                     return;
                 }
             }
-
             super.findTarget();
+        }
+
+        @Override
+        protected boolean validateTarget(){
+            if(commandPos != null) return target != null && commandPos.within(x, y, range());
+            if(!targetAllied) return super.validateTarget();
+            return target instanceof Unit allied && allied.team == team && allied.isValid() && !allied.dead
+                && allied.checkTarget(targetAir, targetGround)
+                && allied.within(x, y, range() + allied.hitSize / 2f);
+        }
+
+        @Override
+        public void targetPosition(mindustry.gen.Posc pos){
+            if(commandPos != null){
+                targetPos.set(commandPos);
+            }else{
+                super.targetPosition(pos);
+            }
+        }
+
+        @Override
+        public float calculateHeat(float[] sides, IntSet cameFrom){
+            return SharedHeat.adjust(this, sides, super.calculateHeat(sides, cameFrom));
+        }
+
+        //Will crash when the new release of Mindustry is made!!!!
+        public UnlockableContent getAmmoContent(){
+            return ammo.size > 0 ? ((ItemEntry)ammo.peek()).item : null;
         }
 
         @Override
@@ -131,4 +205,5 @@ public class AquaItemTurret extends ItemTurret implements AquaBarHelpers.CustomB
 
         }
     }
+
 }

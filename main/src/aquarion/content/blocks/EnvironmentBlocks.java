@@ -5,33 +5,26 @@ import aquarion.content.AquaItems;
 import aquarion.content.AquaLiquids;
 import aquarion.content.AquaStatuses;
 import aquarion.world.blocks.environment.*;
-import aquarion.world.blocks.power.GenericGenerator;
-import aquarion.world.content.AquaItem;
 import aquarion.world.graphics.AquaFx;
 import aquarion.world.graphics.AquaShaders;
 import arc.func.Cons;
 import arc.graphics.Color;
 import mindustry.content.*;
 import mindustry.ctype.UnlockableContent;
-import mindustry.entities.part.RegionPart;
 import mindustry.game.Team;
 import mindustry.gen.Sounds;
 import mindustry.graphics.CacheLayer;
 import mindustry.graphics.Layer;
 import mindustry.graphics.Pal;
 import mindustry.type.Category;
-import mindustry.type.Liquid;
 import mindustry.world.Block;
-import mindustry.world.blocks.defense.Radar;
-import mindustry.world.blocks.defense.Wall;
 import mindustry.world.blocks.environment.*;
 import mindustry.world.meta.Attribute;
 import mindustry.world.meta.BuildVisibility;
-import org.w3c.dom.Attr;
 
 import static aquarion.content.AquaAttributes.*;
-import static aquarion.content.AquaItems.salt;
 import static aquarion.content.AquaItems.*;
+import static aquarion.content.AquaItems.salt;
 import static mindustry.content.Blocks.*;
 import static mindustry.content.Items.*;
 import static mindustry.type.ItemStack.with;
@@ -48,10 +41,10 @@ public class EnvironmentBlocks {
     //metal walls
     public static Block metalWall3, metalWall4, metalWall5, metalWall6, metalWall7, metalWall1, metalWalltwo;
     //defunct stuff
-    public static Block scrapWall, defunctFramingCross, smallDefunctRadarTower, defunctFlooring, crasindFloor, loam, siltyLoam, sandyClayLoam, loamySand, clayLoam, silt, sandyLoam, sandyClay, siltyClayLoam, siltyClay,
+    public static Block scrapWall, crasindFloor, loam, siltyLoam, sandyClayLoam, loamySand, clayLoam, silt, sandyLoam, sandyClay, siltyClayLoam, siltyClay,
             CrasseCoral;
     //deconstructible plants and rocks and stuff (except defunct stuff)
-    public static Block relBlossom, bramble, brulrFern, largeTranticaBush, tyrqPod, bigTyrqPod, scrap1,scrap2,scrap3, varcaudStalk, deadVarcaudStalk, stoneRock, largeStoneRock, hugeStoneRock, massiveStoneRock, basaltRock, largeBasaltRock,
+    public static Block relBlossom, bramble, brulrFern, largeTranticaBush, tyrqPod, bigTyrqPod, scrap1,scrap2,scrap3, varcaudStalk, eseLillypad, deadVarcaudStalk, stoneRock, largeStoneRock, hugeStoneRock, massiveStoneRock, basaltRock, largeBasaltRock,
             hugeBasaltRock, massiveBasaltRock, shaleChunk, largeShaleChunk, crasindtree, parzilPine, elderParzil;
     //boulders and other such stuff
     public static Block calciteBoulder, azuriteProp, ksaRoot, okelBush, cupriteChunks, herylBush, parzilSprig, crasindSprout, kolFern, pinkSaltBoulder,cupriteBoulder, adreSprig, blueSandBoulder, brecciaBoulder, chertBoulder, arsenideBoulder,
@@ -60,21 +53,21 @@ public class EnvironmentBlocks {
     public static Block andesiteExtrusions, CrystalGalena, basaltBluff, towaniteCluster, azuriteLarge, pinkSaltCrystals, bewCoral, yulrCoral, tranticaBush, regoubloom, pillarCoral, loteasCoral, songCoral;
     //overlays
     public static Block scrapChunks, scorche, crasindLitter, sparseSnow;
-    public static Block checkpoint, defunctCheckpoint;
+    public static Block checkpoint;
     //floors
     public static Block  tranticaOvergrownFloor, smoothBrecciaFloor, arsenideFloor, arsenideLayers, chertFloor, algal_carpet, coral_floor, cupriteFloor, feldspar, ferric_extrusions,
             gabbro_extrusions, gabbro, petroleumFloor, petroleumSeep, rubble, roughFeldspar, feldsparPebbles, feldsparRubble, smoothFeldspar, phylite_floor, slate, ultrafamicFloor, brimstoneFloor,
             boricFloor, pinkSaltFloor, pinkSaltFlats, smoothPinkSaltFloor, boricFloorDense, andesite, basaltPlates, ultrafamicPlates, chertPlates, greenCoralFloor, BlueCoralFloor, redCoralFloor, fluoriteFloor,
             andesiteLayers, basaltSpikes, basaltHolePlates, blueSandFLoor, redSandFloor, brecciaFloor, soil, fertileSoil, nickelFloor,calciteFloor, scrapFloor, andesiteRubble, qusGrass, clay, leafLitter, leafLitterDense, denseStone, stonePores, packedSnow;
     //liquids
-    public static Block clearWaterFloor, blueSandWater, iceWater, brine_liquid, lava, shallowSlag2, wetRocks, shallowSlag, shallowYellowstoneSlag, shallowSlagPlates, shallowLava, deepHalidicWater;
+    public static Block clearWaterFloor, blueSandWater, iceWater, brine_liquid, shallowBrine, wetRocks, shallowSlag, shallowYellowstoneSlag, shallowSlagPlates, shallowLava, deepHalidicWater;
     // ores
-    public static Block oreNickelWall, oreCalcite, oreRadium, oreUranium, orePitchblende, oreNickel, oreBauxite, oreAluminum, oreSilicon, acuminiteOre, ferricOre, serpentineOre, miniumOre, pentlanditeOre, fluoriteOre;
+    public static Block oreNickelWall, oreCalcite, oreRadium, oreUranium, orePitchblende, oreNickel, oreBauxite, oreAluminum, oreSilicon, acuminiteOre, ferricOre, serpentineOre, miniumOre, pentlanditeOre, fluoriteOre, haliteOre;
     //walls
     public static Block blueSandWall,brimstoneWall,calciteWall,redSandWall, brecciaWall, ultrafamicWall, exposedSerpentine,crasindWall, fluoriteWall, fluoriteChunk, cupriteWall, pinkSaltWall, boricWall, arsenideWall, chertWall, chertOutcrop, feldsparOutcrop, algalBloom, algalWall, bloom,
             blueCoralWall, redCoralWall, greenCoralWall, feldsparWall, gabbroWall, tranticaOvergrownWall, basaltOutcrop;
     //vents and such
-    public static Block brimstoneVent, geothermal_vent, feldspar_vent, shaleVent, gabbro_vent, andesiteVent, metalVent;
+    public static Block brimstoneVent, geothermal_vent, feldspar_vent, shaleVent, gabbro_vent, andesiteVent, metalVent, brimstoneGeyser;
 
     public static void loadContent() {
         //TODO fix the blend group
@@ -88,8 +81,20 @@ public class EnvironmentBlocks {
         rubble = new Floor("rubble"){{
             variants = 3;
         }};
+        shallowBrine = new Floor("shallow-brine") {{
+            speedMultiplier = 0.5f;
+            variants = 0;
+            shallow = true;
+            liquidDrop = AquaLiquids.brine;
+            liquidMultiplier = 1f;
+            isLiquid = true;
+            drownTime = 6000;
+            cacheLayer = AquaShaders.brineLayer;;
+            albedo = 1f;
+            supportsOverlay = true;
+        }};
         brine_liquid = new Floor("brine-liquid") {{
-            speedMultiplier = 0.1f;
+            speedMultiplier = 0.4f;
             variants = 0;
             liquidDrop = AquaLiquids.brine;
             liquidMultiplier = 1.1f;
@@ -131,7 +136,6 @@ public class EnvironmentBlocks {
             obstructsLight = true;
             forceDrawLight = true;
             variants = 3;
-            drawEdgeOut = false;
             drawEdgeIn = true;
             attributes.set(fertility, -5f);
         }};
@@ -152,7 +156,6 @@ public class EnvironmentBlocks {
             lightColor = Color.orange.cpy().a(0.38f);
             obstructsLight = true;
             forceDrawLight = true;
-            drawEdgeOut = false;
             drawEdgeIn = true;
             attributes.set(fertility, -5f);
         }};
@@ -285,6 +288,7 @@ public class EnvironmentBlocks {
         overwrite(hotrock, (Floor s) -> s.attributes.set(fertility, -5f));
         overwrite(magmarock, (Floor s) -> s.attributes.set(fertility, -5f));
         overwrite(carbonStone, (Floor s) -> s.attributes.set(metamorphic, 1.5f));
+        overwrite(Blocks.sand, (Floor s) -> s.attributes.set(fertility, -0.25f));
 
         feldspar_vent = new SteamVent("feldspar-vent") {{
             attributes.set(Attribute.steam, 1f);
@@ -358,6 +362,10 @@ public class EnvironmentBlocks {
         brimstoneFloor = new Floor("brimstone-floor", 3) {{
             itemDrop = brimstone;
         }};
+        brimstoneGeyser = new EffectTiledFloor("geyser",0,5){{
+            parent = blendGroup = brimstoneFloor;
+            maxEffectSpacing = 60*60f;
+        }};
         brimstoneVent = new SteamVent("brimstone-vent") {{
             attributes.set(Attribute.steam, 1f);
             parent = blendGroup = brimstoneFloor;
@@ -408,8 +416,7 @@ public class EnvironmentBlocks {
         moss.itemDrop = Items.sporePod;
 
 
-        geothermal_vent = new SteamVent("geothermal-vent") {
-            {
+        geothermal_vent = new SteamVent("geothermal-vent") {{
                 attributes.set(Attribute.steam, 1f);
                 parent = blendGroup = Blocks.basalt;
                 effectSpacing = 15f;
@@ -480,9 +487,7 @@ public class EnvironmentBlocks {
         checkpoint = new CheckpointBlock("checkpoint"){{
             buildVisibility = BuildVisibility.editorOnly;
         }};
-        defunctCheckpoint = new DefunctCheckpointBlock("defunct-checkpoint"){{
-            buildVisibility = BuildVisibility.editorOnly;
-        }};
+
         arsenideFloor = new Floor("arsenide-floor", 4) {{
             attributes.set(fertility, -5f);
         }};
@@ -554,7 +559,7 @@ public class EnvironmentBlocks {
             drawEdgeIn = false;
             clipSize = 3000;
         }};
-        metal3 = new TiledFloor("metal-heat-sink", 1, 2){{
+        metal3 = new EffectTiledFloor("metal-heat-sink", 1, 2){{
             drawEdgeOut = false;
             drawEdgeIn = false;
             clipSize = 3000;
@@ -565,8 +570,8 @@ public class EnvironmentBlocks {
             attributes.set(fertility, -5f);
             status = StatusEffects.melting;
             statusDuration = 10;
-//            effect = AquaFx.heatEngineGenerate;
-//            effectSpacing = 120;
+            effect = AquaFx.heatEngineGenerate;
+            effectSpacing = 120;
         }};
         crux1 = new Floor("crux-floor1", 0);
         crux2 = new Floor("crux-floor2", 0);
@@ -678,11 +683,11 @@ public class EnvironmentBlocks {
         metal14 = new Floor("metal-bumpe", 0);
         metal15 = new Floor("metal-plating", 0);
         metal16 = new Floor("metal-flooring", 2);
-        metalVent = new TiledFloor("metal-vent", 1, 3){{
+        metalVent = new EffectTiledFloor("metal-vent", 1, 3){{
             drawEdgeOut = false;
             drawEdgeIn = false;
-            //effect = AquaFx.vent1;
-            //effectSpacing = 10;
+            effect = AquaFx.vent1;
+            effectSpacing = 10;
             attributes.set(Attribute.steam, 1f);
         }};
         glassFloor = new Floor("glass-floor", 3) {{
@@ -716,25 +721,9 @@ public class EnvironmentBlocks {
         scorche = new OverlayFloor("scorche"){{
             variants = 4;
         }};
-        defunctFlooring = new Floor("defunct-flooring"){{
-            variants = 0;
-        }};
-        defunctFramingCross = new Wall("defunct-framing-cross") {{
-            requirements(Category.defense, with(silicon, 25, lead, 15, graphite, 25));
-            variants = 2;
-            health = 150;
-            buildVisibility = BuildVisibility.sandboxOnly;
-        }};
-        smallDefunctRadarTower = new Radar("defunct-small-radar-tower") {{
-            size = 3;
-            requirements(Category.effect, with(silicon, 500, lead, 750, ferricMatter, 50, copper, 750));
-            health = 1500;
-            customShadow = true;
-            consumePower(1f);
-            discoveryTime = 300f;
-            fogRadius = 16;
-            buildVisibility = BuildVisibility.sandboxOnly;
-        }};
+
+
+
         sporeMoss.attributes.set(fertility, 0.75f);
         moss.attributes.set(fertility, 0.5f);
         basalt.attributes.set(metamorphic, 0.5f);
@@ -757,6 +746,9 @@ public class EnvironmentBlocks {
             variants = 3;
         }};
         fluoriteOre = new OreBlock("ore-fluorite", fluorite){{
+            variants = 3;
+        }};
+        haliteOre = new OreBlock("halite-ore", halite){{
             variants = 3;
         }};
         ferricOre = new OreBlock("ferric-ore", ferricMatter) {{
@@ -807,6 +799,7 @@ public class EnvironmentBlocks {
             variants = 2;
             attributes.set(iron, 1.1f);
             hasShadow = false;
+            shadowAlpha = 0.2f;
         }};
         andesiteExtrusions = new TallBlock("andesite-extrusions") {{
             variants = 2;
@@ -888,7 +881,7 @@ public class EnvironmentBlocks {
             attributes.set(Attribute.sand, 2f);
         }};
         CrystalGalena = new TallBlock("galena-crystal") {{
-            variants = 2;
+            variants = 3;
             itemDrop = galena;
             clipSize = 128f;
             shadowAlpha = 0.6f;
@@ -1045,6 +1038,26 @@ public class EnvironmentBlocks {
             shadowLayer = Layer.blockOver;
             buildTime = 20 * 60f;
             shadowOffset = -8;
+        }};
+        eseLillypad = new FloraBlock("ese-lillypad") {{
+            hasShadow = false;
+            shadowAlpha = 0.6f;
+            buildVisibility = sandboxOnly;
+            variants = 5;
+            rotationRand = 45;
+            size = 2;
+            breakable = false;
+            health = 1000;
+            clipSize = 120;
+            underBullets = true;
+            targetable = false;
+            createRubble = false;
+            layer = Layer.floor+2;
+            shadowLayer = Layer.floor+1f;
+            buildTime = 4 * 60f;
+            solid = false;
+            requiresWater = true;
+            shadowOffset = 0f;
         }};
         deadVarcaudStalk = new FloraBlock("dead-varcaud-stalk") {{
             shadowAlpha = 0.6f;

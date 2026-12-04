@@ -1,10 +1,6 @@
 package aquarion.content;
 
-import aquarion.world.entities.bullet.AOEBulletType;
-import aquarion.world.entities.bullet.AquaBulletType;
-import aquarion.world.entities.bullet.DumpItemBulletType;
-import aquarion.world.entities.bullet.GambleBulletType;
-import aquarion.world.entities.bullet.NeoplasmGlobBulletType;
+import aquarion.world.entities.bullet.*;
 import aquarion.world.graphics.AquaFx;
 import aquarion.world.graphics.AquaPal;
 import aquarion.world.graphics.Renderer;
@@ -31,7 +27,6 @@ import mindustry.graphics.Pal;
 
 import static aquarion.content.AquaItems.*;
 import static aquarion.content.AquaLiquids.*;
-import static aquarion.content.AquaLiquids.methane;
 import static aquarion.world.graphics.AquaFx.rand;
 import static aquarion.world.graphics.AquaFx.v;
 import static aquarion.world.graphics.AquaPal.smoke;
@@ -45,10 +40,67 @@ import static mindustry.content.Items.*;
 import static mindustry.content.Liquids.*;
 import static mindustry.content.StatusEffects.*;
 import static mindustry.gen.Sounds.explosion;
-import static mindustry.gen.Sounds.loopSpray;
 
 public class AquaBullets {
     public static BulletType
+            deliveryAmmonia = new AquaBulletType(4, 0){
+        {
+            splashDamage = 0;
+            splashDamageRadius = 80;
+            frontColor = Color.white;
+            trailLength = 12;
+            width = 12;
+            height = 16;
+            trailTailAlpha = 0;
+            smokeEffect = AquaFx.deliverToughShoot;
+            shootEffect = AquaFx.shootLong;
+            backColor = trailColor = lightColor= hitColor = AquaStatuses.tough.applyColor;
+            status = AquaStatuses.tough;
+            despawnEffect = AquaFx.toughRing;
+            hitEffect = AquaFx.toughApply;
+            lifetime = 360;
+            statusDuration = Time.toSeconds * 20;
+            targetAllied = true;
+            scaleLife = true;
+        }},
+            deliveryArgon = new AquaBulletType(4, 0){{
+                splashDamage = 0;
+                splashDamageRadius = 80;
+                frontColor = Color.white;
+                trailLength = 12;
+                width = 12;
+                height = 16;
+                trailTailAlpha = 0;
+                smokeEffect = AquaFx.deliverFasterShoot;
+                shootEffect = AquaFx.shootLong;
+                backColor = trailColor = lightColor= hitColor = AquaStatuses.faster.applyColor;
+                despawnEffect = AquaFx.fasterRing;
+                hitEffect = AquaFx.fasterApply;
+                status = AquaStatuses.faster;
+                lifetime = 360;
+                statusDuration = Time.toSeconds * 20;
+                targetAllied = true;
+                scaleLife = true;
+            }},
+            deliveryMethane = new AquaBulletType(4, 0){{
+                splashDamage = 0;
+                splashDamageRadius = 80;
+                frontColor = Color.white;
+                trailLength = 12;
+                width = 12;
+                height = 16;
+                trailTailAlpha = 0;
+                smokeEffect = AquaFx.deliverLoadingShoot;
+                despawnEffect = AquaFx.loadingRing;
+                shootEffect = AquaFx.shootLong;
+                hitEffect = AquaFx.loadingApply;
+                backColor = trailColor = lightColor = hitColor = AquaStatuses.loading.applyColor;
+                status = AquaStatuses.loading;
+                lifetime = 360;
+                statusDuration = Time.toSeconds * 20;
+                targetAllied = true;
+                scaleLife = true;
+            }},
             dumpitem = new DumpItemBulletType() {{
         layer = Renderer.Layer.blockUnder - 0.1f;
         elevation = 1;
@@ -275,6 +327,36 @@ public class AquaBullets {
                 trailInterval = 10;
                 trailLength = 12;
                 backColor = trailColor = lightColor = Pal.techBlue;
+                frontColor = Color.white;
+                despawnEffect = hitEffect = Fx.flakExplosionBig;
+            }},
+            concussMagnesium = new MissileBulletType(1.8f, 60) {{
+                splashDamage = 150;
+                splashDamageRadius = 60;
+                weaveMag = 6;
+                weaveScale = 10;
+                weaveRandom = true;
+                homingPower = 0.01f;
+                status = AquaStatuses.concussed;
+                trailEffect = Fx.incendTrail;
+                trailInterval = 10;
+                trailLength = 12;
+                backColor = trailColor = lightColor = Pal.gray;
+                frontColor = Color.white;
+                despawnEffect = hitEffect = Fx.flakExplosionBig;
+            }},
+            concussBrimstone = new MissileBulletType(1.8f, 50) {{
+                splashDamage = 110;
+                splashDamageRadius = 30;
+                weaveMag = 6;
+                weaveScale = 10;
+                weaveRandom = true;
+                homingPower = 0.01f;
+                status = AquaStatuses.concussed;
+                trailEffect = Fx.incendTrail;
+                trailInterval = 10;
+                trailLength = 12;
+                backColor = trailColor = lightColor = Pal.accentBack;
                 frontColor = Color.white;
                 despawnEffect = hitEffect = Fx.flakExplosionBig;
             }},
@@ -803,6 +885,7 @@ public class AquaBullets {
                 hitSize = 12;
                 ammoMultiplier = 20;
                 splashDamage = 60;
+                splashDamageRadius = 8;
                 scaleLife = true;
                 fragBullets = 10;
                 collidesGround = true;
@@ -822,18 +905,6 @@ public class AquaBullets {
             douseWater = new LiquidBulletType(water) {{
                 lifetime = 49f;
                 speed = 4f;
-                knockback = 1.7f;
-                puddleSize = 8f;
-                orbSize = 4f;
-                drag = 0.001f;
-                ammoMultiplier = 0.4f;
-                statusDuration = 60f * 4f;
-                damage = 0.2f;
-                layer = Layer.bullet - 2f;
-            }},
-            douseClearWater = new LiquidBulletType(AquaLiquids.clearwater) {{
-                lifetime = 49f;
-                speed = 7f;
                 knockback = 1.7f;
                 puddleSize = 8f;
                 orbSize = 4f;
@@ -932,7 +1003,6 @@ public class AquaBullets {
                 homingDelay = 5;
                 weaveScale = 1.75f;
                 shrinkX = 0.2f;
-                ammoMultiplier = 1;
                 shrinkY = 0.8f;
                 frontColor = lightColor = hitColor = Color.white;
                 backColor = trailColor = Color.valueOf("8d70ab");
@@ -1174,7 +1244,7 @@ public class AquaBullets {
                 frontColor = lightColor = hitColor = Color.white;
                 backColor = trailColor = AquaItems.brass.color;
             }},
-            redactCuprite = new BasicBulletType(6f, 50, "missile-large") {{
+            redactCuprite = new BasicBulletType(6f, 45, "missile-large") {{
                 width = 8f;
                 pierce = true;
                 height = 14f;
@@ -1184,7 +1254,7 @@ public class AquaBullets {
                 trailLength = 25;
                 trailWidth = 2.5f;
                 lifetime = 55f;
-                reloadMultiplier = 2f;
+                reloadMultiplier = 2.5f;
                 ammoMultiplier = 2;
                 shootEffect = new Effect(15, e -> {
                     color(e.color);
@@ -1257,7 +1327,7 @@ public class AquaBullets {
                     }};
                 }};
             }},
-            redactZinc = new BasicBulletType(7f, 55, "missile-large") {{
+            redactZinc = new BasicBulletType(7f, 60, "missile-large") {{
                 width = 15f;
                 pierce = true;
                 pierceCap = 2;
@@ -1294,8 +1364,9 @@ public class AquaBullets {
                 backColor = trailColor = AquaItems.zinc.color;
 
             }},
-            redactAluminum = new BasicBulletType(5f, 155, "missile-large") {{
+            redactAluminum = new BasicBulletType(5f, 145, "missile-large") {{
                 width = 15f;
+                armorMultiplier = 2f;
                 pierce = false;
                 height = 19f;
                 trailLength = 34;
@@ -1613,6 +1684,7 @@ public class AquaBullets {
                     speed = 5f;
                     lifetime = 12f;
                     sprite = "aquarion-long-bullet";
+                    collidesGround = false;
                 }};
             }},
             javelinGraphite = new BasicBulletType() {{
@@ -1670,6 +1742,7 @@ public class AquaBullets {
                 homingDelay = 3f;
                 homingPower = 0.1f;
                 homingRange = 48;
+                ammoMultiplier = 9;
             }},
             ensignLead = new RailBulletType() {{
                 length = 155f;

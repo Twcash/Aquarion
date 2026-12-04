@@ -1,22 +1,18 @@
 package aquarion.world.graphics;
 
+import aquarion.ui.ModSettings;
 import arc.Core;
 import arc.files.Fi;
 import arc.graphics.Color;
-import arc.graphics.Pixmap;
 import arc.graphics.Texture;
 import arc.graphics.g2d.TextureRegion;
-import arc.graphics.gl.FrameBuffer;
 import arc.graphics.gl.Shader;
 import arc.math.geom.Vec3;
 import arc.scene.ui.layout.Scl;
 import arc.util.Nullable;
-
 import arc.util.Time;
 import mindustry.Vars;
-import mindustry.content.Liquids;
 import mindustry.graphics.CacheLayer;
-import mindustry.graphics.Pal;
 import mindustry.graphics.Shaders;
 import mindustry.type.Planet;
 
@@ -28,11 +24,15 @@ import static mindustry.Vars.tree;
 public class AquaShaders {
     public static PlanetShader planet;
     public static LightShader light;
+    private static Shaders.LightShader vanillaLight;
     public static @Nullable SurfaceShader brine, petroleum, lava, shallowLava, shallowSlag, shadow, heat, glitch, neoplasiaBaseShader;
     public static @Nullable PartRegionShader knight1;
     public static @Nullable MonsoonShader monsoon;
     public static @Nullable deflectorShader deflectorShield;
+    public static @Nullable ForceGeneratorShader forceGeneratorShader;
     public static @Nullable DissolveShader dissolveShader;
+    public static @Nullable RailPlacementShader railPlacement;
+    public static @Nullable CircleDistortShader circleDistort;
     public static CacheLayer.ShaderLayer lavalLayer, slavaLayer, petroleumLayer, sslagLayer, brineLayer, shadowLayer, heatLayer, podLayer, glitchLayer, deflecterLayer, neoplasiaBaseLayer, sslagLayer2,
             wetUnderLayer;
     public static Fi file(String name){
@@ -41,6 +41,8 @@ public class AquaShaders {
 
 
 public static void init() {
+
+    if (vanillaLight == null) vanillaLight = Shaders.light;
 
     planet = new PlanetShader();
     PlanetShadowMap.init();
@@ -57,8 +59,11 @@ public static void init() {
     heat = new SurfaceShader("heat");
     monsoon = new MonsoonShader();
     dissolveShader = new DissolveShader("dissolve");
+    railPlacement = new RailPlacementShader();
+    circleDistort = new CircleDistortShader();
     glitch = new SurfaceShader("glitch");
     deflectorShield = new deflectorShader();
+    forceGeneratorShader = new ForceGeneratorShader();
     shadowLayer = new CacheLayer.ShaderLayer(shadow);
     neoplasiaBaseLayer = new CacheLayer.ShaderLayer(neoplasiaBaseShader);
     brineLayer = new CacheLayer.ShaderLayer(brine);
@@ -80,9 +85,15 @@ public static void init() {
     CacheLayer.addLast(lavalLayer);
     CacheLayer.addLast(neoplasiaBaseLayer);
     light = new LightShader();
-    Shaders.light = light;
+    refreshLightShader();
 
 }
+
+    public static void refreshLightShader(){
+        if (light == null) return;
+        Shaders.LightShader desired = ModSettings.getCustomLightShader() ? light : vanillaLight;
+        if (desired != null && Shaders.light != desired) Shaders.light = desired;
+    }
 
     public static void dispose(){
         if (!Vars.headless) {
@@ -94,8 +105,47 @@ public static void init() {
             neoplasiaBaseShader.dispose();
             knight1.dispose();
             PlanetShadowMap.dispose();
+            if(railPlacement != null) railPlacement.dispose();
+            if(forceGeneratorShader != null) forceGeneratorShader.dispose();
+            CircleDistort.dispose();
+            if(circleDistort != null){ circleDistort.dispose(); circleDistort = null; }
         }
     }
+    /** Circular shockwave and caustic-smoke refraction, composited by CircleDistort. */
+    public static class CircleDistortShader extends Shader{
+        public float x, y, radius, strength, time;
+        public boolean smoke;
+
+        public CircleDistortShader(){
+            super(Shaders.getShaderFi("screenspace.vert"), tree.get("shaders/circle-distort.frag"));
+        }
+
+        @Override
+        public void apply(){
+            setUniformi("u_texture", 0);
+            setUniformf("u_camera", Core.camera.position.x - Core.camera.width / 2f,
+                Core.camera.position.y - Core.camera.height / 2f);
+            setUniformf("u_worldSize", Core.camera.width, Core.camera.height);
+            setUniformf("u_center", x, y);
+            setUniformf("u_radius", radius);
+            setUniformf("u_strength", strength);
+            setUniformf("u_time", time);
+            setUniformf("u_smoke", smoke ? 1f : 0f);
+        }
+    }
+    public static class RailPlacementShader extends Shader{
+        public float maxAlpha = 0.18f;
+
+        public RailPlacementShader(){
+            super(Shaders.getShaderFi("screenspace.vert"), tree.get("shaders/rail-placement.frag"));
+        }
+
+        @Override
+        public void apply(){
+            setUniformf("u_maxAlpha", maxAlpha);
+        }
+    }
+
     public static class LightShader extends Shaders.LightShader {
 
         public Color ambient = new Color(0.01f, 0.01f, 0.04f, 0.99f);
@@ -245,6 +295,23 @@ public static void init() {
                     Core.camera.position.y - Core.camera.height / 2);
             setUniformf("u_texsize", Core.camera.width, Core.camera.height);
             setUniformf("u_invsize", 1f/Core.camera.width, 1f/Core.camera.height);
+        }
+    }
+
+    public static class ForceGeneratorShader extends Shaders.LoadShader {
+        public ForceGeneratorShader(){
+            super("forceGenerator", "screenspace");
+        }
+
+        @Override
+        public void apply(){
+            setUniformf("u_dp", Scl.scl(1f));
+            setUniformf("u_time", Time.time / Scl.scl(1f));
+            setUniformf("u_offset",
+                Core.camera.position.x - Core.camera.width / 2f,
+                Core.camera.position.y - Core.camera.height / 2f);
+            setUniformf("u_texsize", Core.camera.width, Core.camera.height);
+            setUniformf("u_invsize", 1f / Core.camera.width, 1f / Core.camera.height);
         }
     }
     public static class PlanetShader extends Shaders.LoadShader {

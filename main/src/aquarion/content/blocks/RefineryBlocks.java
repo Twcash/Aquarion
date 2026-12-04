@@ -4,7 +4,7 @@ import aquarion.content.AquaCategories;
 import aquarion.content.AquaItems;
 import aquarion.content.AquaLiquids;
 import aquarion.content.AquaSounds;
-import aquarion.world.blocks.AquaBlock;
+import aquarion.world.blocks.AlternativeBuildCosts;
 import aquarion.world.consumers.AquaConsume;
 import aquarion.world.consumers.ConsumeLiquidAcidic;
 import aquarion.world.drawers.*;
@@ -17,14 +17,11 @@ import arc.math.Interp;
 import arc.math.Mathf;
 import mindustry.content.Fx;
 import mindustry.content.Liquids;
-import mindustry.content.Planets;
 import mindustry.entities.effect.MultiEffect;
 import mindustry.entities.effect.ParticleEffect;
 import mindustry.entities.effect.RadialEffect;
 import mindustry.gen.Sounds;
 import mindustry.graphics.Layer;
-import mindustry.type.Category;
-import mindustry.type.Item;
 import mindustry.type.ItemStack;
 import mindustry.type.LiquidStack;
 import mindustry.world.Block;
@@ -33,21 +30,115 @@ import mindustry.world.consumers.ConsumeLiquid;
 import mindustry.world.draw.*;
 
 import static aquarion.content.AquaItems.*;
-import static aquarion.content.AquaItems.aluminum;
-import static aquarion.content.AquaItems.ferricMatter;
 import static aquarion.content.AquaLiquids.*;
-import static aquarion.content.AquaLiquids.muriaticAcid;
-import static aquarion.content.AquaPlanets.*;
-import static aquarion.world.graphics.Renderer.Layer.shadow;
 import static arc.math.Interp.pow5Out;
 import static mindustry.content.Items.*;
-import static mindustry.content.Items.sand;
 import static mindustry.content.Liquids.*;
-import static mindustry.content.Liquids.water;
 import static mindustry.type.ItemStack.with;
 
 public class RefineryBlocks {
-    public static Block magmaDiffuser, biotiteLeachingVessel, bauxiteCentrifuge, slagRefinementArray, azuriteKiln, towaniteReductionVat, galenaCrucible, fumeSeparator, scrapCentrifuge,
+    public static Block magmaDiffuser, biotiteLeachingVessel, bauxiteCentrifuge, slagRefinementArray, azuriteKiln, towaniteReductionVat = new AquaGenericCrafter("towanite-reduction-vat") {{
+        requirements(AquaCategories.refinery, with(copper, 150, silicon, 500, aluminum, 1000));
+        size = 7;
+        itemCapacity = 150;
+        craftTime = 3 * 60f;
+        squareSprite = false;
+        consumePower(5);
+        consumeItemStack(new ItemStack(towanite, 15));
+        consumeLiq(fumes, 0.5f);
+        outputItems = new ItemStack[]{
+                new ItemStack(copper, 15),
+                new ItemStack(brimstone, 30),
+                new ItemStack(ferricMatter, 15)};
+
+        drawer = new DrawMulti(new DrawBlockShadow(), new DrawRegion("-bottom"), new DrawPistonsNew() {{
+            sides = 1;
+            angleOffset = -90;
+            sinMag = 2.5f;
+            lenOffset = 1;
+        }}, new DrawPistonsNew() {{
+            suffix = "-piston1";
+            sides = 1;
+            drawIcon = false;
+            sinOffset = (10f);
+            angleOffset = -90;
+            sinMag = 2.5f;
+            lenOffset = 1;
+        }}, new DrawPistonsNew() {{
+            suffix = "-piston2";
+            sides = 1;
+            sinOffset = 20;
+            drawIcon = false;
+            angleOffset = -90;
+            sinMag = 2.5f;
+            lenOffset = 1;
+        }}, new DrawPistonsNew() {{
+            suffix = "-piston3";
+            sides = 1;
+            drawIcon = false;
+            angleOffset = -90;
+            sinOffset = 30;
+            sinMag = 2.5f;
+            lenOffset = 1;
+        }}, new DrawSoftParticles() {{
+            x = -14;
+            y = -3;
+            alpha = 0.35f;
+            particleRad = 12f;
+            particleSize = 12f;
+            particleLife = 120f;
+            particles = 27;
+        }}, new DrawSoftParticles() {{
+            x = 4;
+            y = -3;
+            alpha = 0.35f;
+            particleRad = 14f;
+            particleSize = 12f;
+            particleLife = 120f;
+            particles = 27;
+        }}, new DrawSoftParticles() {{
+            x = -6;
+            y = -3;
+            alpha = 0.35f;
+            particleRad = 14f;
+            particleSize = 12f;
+            particleLife = 120f;
+            particles = 27;
+        }}, new DrawRegion("-mid"), new DrawLiquidTile(fumes){{
+            padBottom = 12;
+            padRight = 55/2f;
+            padLeft = 20;
+            padTop = 134/4f;
+        }}, new DrawBubblesNew(Color.valueOf("a88b8b")){{
+            sides = 10;
+            recurrence = 6f;
+            spread = 4;
+            radius = 1f;
+            amount = 20;
+            offsetX = - 4;
+            offsetY = -29/4f;
+        }}, new DrawDefault(), new DrawGlowRegion() {{
+            alpha = 0.65f;
+            color = Color.valueOf("e68569");
+            glowIntensity = 0.3f;
+            glowScale = 6f;
+        }}, new DrawGlowRegion("-glow1") {{
+            alpha = 0.65f;
+            color = Color.valueOf("e68569");
+            glowIntensity = 0.3f;
+            glowScale = 6f;
+        }}, new DrawGlowRegion("-glow2") {{
+            alpha = 0.7f;
+            color = Color.valueOf("e68569");
+            glowIntensity = 0.4f;
+            glowScale = 5f;
+        }}, new DrawGlowRegion("-glow3") {{
+            alpha = 0.55f;
+            color = Color.valueOf("e68569");
+            glowIntensity = 0.5f;
+            glowScale = 9f;
+        }});
+    }}, galenaCrucible, fumeSeparator, scrapCentrifuge,
     thermalCrackingUnit, hazeCrackingUnit, vacuumFreezer, haliteRefinery, acuminiteDegredationArray, atmosphericCentrifuge, electrolysisVat, brineElectrolyzer, gasifier, ultrafamicRefinery,desulferizationAssembly;
 
     public static void loadContent() {
@@ -69,10 +160,7 @@ public class RefineryBlocks {
             consumeLiq(magma, 2);
             itemBoostIntensity = 2;
             consumeBoost(salt, 1, 1f);
-            drawer = new DrawMulti(new DrawBetterRegion("-shadow") {{
-                layer = shadow;
-                drawIcon = false;
-            }}, new DrawRegion("-bottom"), new DrawRegion("-ring"), new DrawAdvancedPistons() {{
+            drawer = new DrawMulti(new DrawBlockShadow(), new DrawRegion("-bottom"), new DrawRegion("-ring"), new DrawAdvancedPistons() {{
                 sinMag = 2f;
                 sinScl = 10f;
                 sideOffset = Mathf.pi * 2;
@@ -144,10 +232,7 @@ public class RefineryBlocks {
                     new LiquidStack(oxygen, 5.5f),
                     new LiquidStack(rareSludge, 0.1f)
             };
-            drawer = new DrawMulti(new DrawBetterRegion("-shadow") {{
-                layer = shadow;
-                drawIcon = false;
-            }}, new DrawRegion("-bottom"), new DrawLiquidTile(muriaticAcid, 5), new DrawRegion("-spinny", 0.8f, true), new DrawDefault(), new AquaDrawLiquidOutputs(), new DrawHeatInputBitmask("-heats"));
+            drawer = new DrawMulti(new DrawBlockShadow(), new DrawRegion("-bottom"), new DrawLiquidTile(muriaticAcid, 5), new DrawRegion("-spinny", 0.8f, true), new DrawDefault(), new AquaDrawLiquidOutputs(), new DrawHeatInputBitmask("-heats"));
         }};
         bauxiteCentrifuge = new AquaGenericCrafter("bauxite-centrifuge") {{
             requirements(AquaCategories.refinery, with(lead, 450, silicon, 600, copper, 300));
@@ -175,10 +260,7 @@ public class RefineryBlocks {
                 colorTo = Color.valueOf("fdbda6");
 
             }});
-            drawer = new DrawMulti(new DrawBetterRegion("-shadow") {{
-                layer = shadow;
-                drawIcon = false;
-            }}, new DrawRegion("-bottom"), new DrawOrbitRegions("-capsule", 8, 11f, 2f), new DrawRegion("-lower-toob"), new DrawLiquidTile(oxygen) {{
+            drawer = new DrawMulti(new DrawBlockShadow(), new DrawRegion("-bottom"), new DrawOrbitRegions("-capsule", 8, 11f, 2f), new DrawRegion("-lower-toob"), new DrawLiquidTile(oxygen) {{
                 padBottom = 3;
                 padRight = 3;
                 padTop = 22;
@@ -207,10 +289,7 @@ public class RefineryBlocks {
                     new ItemStack(sand, 5),
                     new ItemStack(zinc, 30),
                     new ItemStack(ferricMatter, 25)};
-            drawer = new DrawMulti(new DrawBetterRegion("-shadow") {{
-                layer = shadow;
-                drawIcon = false;
-            }}, new DrawRegion("-bottom"), new DrawLiquidTile(fumes, 1) {{
+            drawer = new DrawMulti(new DrawBlockShadow(), new DrawRegion("-bottom"), new DrawLiquidTile(fumes, 1) {{
                 alpha = 0.6f;
             }}, new DrawRegion("-mid"), new DrawLiquidTile(slag) {{
                 padBottom = 166 / 4f;
@@ -264,10 +343,10 @@ public class RefineryBlocks {
                 padRight = 12;
                 padLeft = 12;
                 alpha = 0.7f;
-            }}, new DrawRegion("-midder"), new DrawBlurSpin("-fan", 8f) {{
+            }}, new DrawRegion("-midder"), new DrawOffsetBlurSpin("-fan", 8f) {{
                 x = 5 / 4f;
                 y = -4f;
-            }}, new DrawBlurSpin("-fan", 8f) {{
+            }}, new DrawOffsetBlurSpin("-fan", 8f) {{
                 x = 5 / 4f;
                 y = 30 / 4f;
             }}, new DrawDefault(), new DrawGlowRegion() {{
@@ -304,10 +383,7 @@ public class RefineryBlocks {
                 size = 5;
                 updateEffect = Fx.steam;
                 updateEffectChance = 0.05f;
-                drawer = new DrawMulti(new DrawBetterRegion("-shadow") {{
-                    layer = shadow;
-                    drawIcon = false;
-                }}, new DrawRegion("-bottom"), new DrawLiquidTile(muriaticAcid, 1.5f) {{
+                drawer = new DrawMulti(new DrawBlockShadow(), new DrawRegion("-bottom"), new DrawLiquidTile(muriaticAcid, 1.5f) {{
                     alpha = 0.6f;
                 }}, new DrawDefault(), new DrawGlowRegion() {{
                     alpha = 0.65f;
@@ -332,36 +408,6 @@ public class RefineryBlocks {
                 }});
             }
         };
-        towaniteReductionVat = new AquaGenericCrafter("towanite-reduction-vat") {{
-            requirements(AquaCategories.refinery, with(copper, 150, silicon, 500, aluminum, 1000));
-            size = 7;
-            itemCapacity = 150;
-            craftTime = 3 * 60f;
-            squareSprite = false;
-            consumePower(5);
-            consumeItemStack(new ItemStack(towanite, 15));
-            consumeLiq(fumes, 0.5f);
-            outputItems = new ItemStack[]{
-                    new ItemStack(copper, 15),
-                    new ItemStack(brimstone, 30),
-                    new ItemStack(ferricMatter, 15)};
-
-            drawer = new DrawMulti(new DrawBetterRegion("-shadow") {{
-                layer = shadow;
-                drawIcon = false;
-            }}, new DrawRegion("-bottom"), new DrawPistons() {{
-                sides = 1;
-                angleOffset = -90;
-                sinMag = 2.5f;
-                lenOffset = 1;
-            }}, new DrawBetterArcSmelt() {{
-                x = -16;
-                y = -4;
-            }}, new DrawBetterArcSmelt() {{
-                x = 6;
-                y = -4;
-            }}, new DrawDefault(), new DrawGlowRegion());
-        }};
         galenaCrucible = new AquaGenericCrafter("galena-crucible") {{
             requirements(AquaCategories.refinery, with(zinc, 500, silicon, 200, graphite, 120));
             size = 6;
@@ -374,10 +420,7 @@ public class RefineryBlocks {
             craftTime = 5 * 60f;
             consumeItemStack(new ItemStack(galena, 40));
             outputItems = ItemStack.with(lead, 40, brimstone, 25, copper, 15);
-            drawer = new DrawMulti(new DrawBetterRegion("-shadow") {{
-                layer = shadow;
-                drawIcon = false;
-            }}, new DrawDefault(), new DrawGlowRegion("-glow") {{
+            drawer = new DrawMulti(new DrawBlockShadow(), new DrawDefault(), new DrawGlowRegion("-glow") {{
                 alpha = 0.4f;
                 color = Color.valueOf("e68569");
                 glowIntensity = 0.3f;
@@ -404,18 +447,41 @@ public class RefineryBlocks {
             liquidCapacity = 1500;
             consumeLiq(fumes, 2);
             outputLiquids = LiquidStack.with(oil, 3/2f, haze, 2f, muriaticAcid, 1f);
-            outputItem = new ItemStack(brimstone, 4);
+            outputItems = new ItemStack[]{
+                    new ItemStack(brimstone, 4),
+                    new ItemStack(graphite, 1),
+            };
             liquidOutputDirections = new int[]{3, 1, 2};
-            drawer = new DrawMulti(new DrawBetterRegion("-shadow") {{
-                layer = shadow;
-                drawIcon = false;
-            }}, new DrawDefault(), new DrawRegion("-middle"), new DrawRegion("-top"), new AquaDrawLiquidOutputs(), new DrawGlowRegion("-glow") {{
-                alpha = 0.4f;
-                color = Color.valueOf("e68569");
-                glowIntensity = 0.3f;
-                glowScale = 5f;
-                layer = Layer.block + 3;
-                blending = Blending.additive;
+            drawer = new DrawMulti(new DrawBlockShadow(), new DrawDefault(), new DrawRegion("-middle"), new DrawRegion("-top"), new AquaDrawLiquidOutputs(), new DrawGlowRegion() {{
+                glowIntensity = 0.7f;
+                glowScale = 9;
+                alpha = 0.5f;
+                color = Color.valueOf("f5c5aa");
+            }}, new DrawGlowRegion("-glow1") {{
+                glowIntensity = 0.8f;
+                glowScale = 12;
+                alpha = 0.6f;
+                color = Color.valueOf("ef6a60");
+            }}, new DrawGlowRegion("-glow2") {{
+                glowIntensity = 0.5f;
+                glowScale = 10;
+                alpha = 0.6f;
+                color = Color.valueOf("ef6a60");
+            }}, new DrawGlowRegion("-glow3") {{
+                glowIntensity = 0.6f;
+                glowScale = 12;
+                alpha = 0.45f;
+                color = Color.valueOf("ef6a60");
+            }}, new DrawGlowRegion("-glow4") {{
+                glowIntensity = 0.7f;
+                glowScale = 14;
+                alpha = 0.5f;
+                color = Color.valueOf("ef6a60");
+            }}, new DrawGlowRegion("-glow5") {{
+                glowIntensity = 0.6f;
+                glowScale = 16;
+                alpha = 0.5f;
+                color = Color.valueOf("ef6a60");
             }});
         }};
         scrapCentrifuge = new AquaGenericCrafter("scrap-centrifuge"){{
@@ -426,11 +492,33 @@ public class RefineryBlocks {
             squareSprite = false;
             size = 3;
             craftTime = 120;
-            outputItems = ItemStack.with(sand, 8, copper, 1, nickel, 2, lead, 2);
+            outputItems = ItemStack.with(sand, 8, copper, 2, nickel, 3, lead, 2);
             consumePower(3f);
+            drawer = new DrawMulti(new DrawBlockShadow(), new DrawDefault(), new DrawOrbitRegions(){{
+                suffix = "-pod";
+                radius = 5;
+                regionCount = 4;
+                orbitSpeed = 8;
+            }}, new DrawRegion("-top"), new PhaseOffsetGlowRegion("-glow") {{
+                alpha = 0.35f;
+                color = Color.valueOf("e68569");
+                glowIntensity = 0.3f;
+                glowScale = 5f;
+                layer = Layer.block + 3;
+                blending = Blending.additive;
+                phaseOffset = 10;
+            }}, new PhaseOffsetGlowRegion("-glow1") {{
+                alpha = 0.40f;
+                color = Color.valueOf("e68569");
+                glowIntensity = 0.4f;
+                glowScale = 7f;
+                layer = Layer.block + 3;
+                blending = Blending.additive;
+                phaseOffset = 20;
+            }});
         }};
         thermalCrackingUnit = new AquaGenericCrafter("thermal-cracking-unit") {{
-            requirements(AquaCategories.refinery, with(copper, 250, silicon, 600, metaglass, 700));
+            requirements(AquaCategories.refinery, with(copper, 250, silicon, 600, metaglass, 600));
             heatRequirement = 30;
             maxEfficiency = 5;
             ambientSound = AquaSounds.machine6;
@@ -452,10 +540,7 @@ public class RefineryBlocks {
             outputItem = new ItemStack(graphite, 5);
             liquidCapacity = 300;
             itemCapacity = 60;
-            drawer = new DrawMulti(new DrawBetterRegion("-shadow") {{
-                layer = shadow;
-                drawIcon = false;
-            }}, new DrawRegion("-bottom"), new DrawRegion("-mider"), new DrawLiquidTile(petroleum, 4) {{
+            drawer = new DrawMulti(new DrawBlockShadow(), new DrawRegion("-bottom"), new DrawRegion("-mider"), new DrawLiquidTile(petroleum, 4) {{
                 padBottom = 7;
             }}, new DrawRegion("-mid"), new DrawLiquidTile(methane) {{
                 padRight = padLeft = 4;
@@ -476,7 +561,7 @@ public class RefineryBlocks {
             outputItems = ItemStack.with(polymer, 4);
             liquidCapacity = 300;
             itemCapacity = 60;
-            drawer = new DrawMulti(new DrawBetterRegion("-shadow"){{layer = shadow;drawIcon = false;}},new DrawDefault(), new DrawGlowRegion());
+            drawer = new DrawMulti(new DrawBlockShadow(),new DrawDefault(), new DrawGlowRegion());
         }};
         desulferizationAssembly = new AquaGenericCrafter("desulferization-assembly") {{
             requirements(AquaCategories.refinery, with(metaglass, 250, copper, 500, lead, 900, graphite, 450));
@@ -497,13 +582,11 @@ public class RefineryBlocks {
             itemCapacity = 120;
             size = 5;
             squareSprite = false;
-            drawer = new DrawMulti(new DrawBetterRegion("-shadow") {{
-                layer = shadow;
-                drawIcon = false;
-            }}, new DrawRegion("-bottom"), new DrawLiquidTile(petroleum, 3), new DrawDefault(), new DrawGlowRegion(), new DrawHeatInputBitmask(), new AquaHeatRegion("-heats"));
+            drawer = new DrawMulti(new DrawBlockShadow(), new DrawRegion("-bottom"), new DrawLiquidTile(petroleum, 3), new DrawDefault(), new DrawGlowRegion(), new DrawHeatInputBitmask(), new AquaHeatRegion("-heats"));
         }};
         vacuumFreezer = new AquaGenericCrafter("vacuum-freezer") {{
-            requirements(AquaCategories.refinery, with(copper, 120, aluminum, 300));
+            requirements(AquaCategories.refinery, with(copper, 120));
+
             size = 6;
             squareSprite = false;
             ambientSound = Sounds.loopCircuit;
@@ -567,10 +650,7 @@ public class RefineryBlocks {
             destroyEffect = new MultiEffect(Fx.dynamicExplosion, AquaFx.factoryDestroy);
             updateEffect = Fx.steam;
             updateEffectChance = 0.01f;
-            drawer = new DrawMulti(new DrawBetterRegion("-shadow") {{
-                layer = shadow;
-                drawIcon = false;
-            }}, new DrawDefault() {
+            drawer = new DrawMulti(new DrawBlockShadow(), new DrawDefault() {
             }, new DrawPump("-pump") {{
                 y = 45 / 4f;
                 x = -38 / 4f;
@@ -606,6 +686,7 @@ public class RefineryBlocks {
                 phaseOffset = 10;
             }}, new AquaDrawLiquidOutputs());
         }};
+        AlternativeBuildCosts.register(vacuumFreezer, with(concrete, 150, aluminum, 300));
         acuminiteDegredationArray = new AquaGenericCrafter("acuminite-degredation-array") {{
             requirements(AquaCategories.refinery, with(copper, 550, aluminum, 700, silicon, 500));
             squareSprite = false;
@@ -622,11 +703,8 @@ public class RefineryBlocks {
             updateEffectChance = 0.05f;
             updateEffect = Fx.coalSmeltsmoke;
             outputLiquid = new LiquidStack(fluorine, 0.75f);
-            outputItems = ItemStack.with(aluminum, 60, copper, 60);
-            drawer = new DrawMulti(new DrawBetterRegion("-shadow") {{
-                layer = shadow;
-                drawIcon = false;
-            }}, new DrawRegion("-bottom"), new DrawCellsNew() {{
+            outputItems = ItemStack.with(aluminum, 60, copper, 60, salt, 10);
+            drawer = new DrawMulti(new DrawBlockShadow(), new DrawRegion("-bottom"), new DrawCellsNew() {{
                 range = 70 / 4f;
                 radius = 2.5f;
                 particles = 400;
@@ -640,17 +718,17 @@ public class RefineryBlocks {
                 timeScl = 20;
                 circle = true;
             }}, new DrawRegion("-panel"),
-                    new DrawBlurSpin("-fan", 0.6f * 9f) {{
+                    new DrawOffsetBlurSpin("-fan", 0.6f * 9f) {{
                         blurThresh = 0.6f;
                         x = -96 / 4f;
                         y = -10 / 4f;
                     }},
-                    new DrawBlurSpin("-fan", 0.6f * 9f) {{
+                    new DrawOffsetBlurSpin("-fan", 0.6f * 9f) {{
                         blurThresh = 0.6f;
                         x = -96 / 4f;
                         y = 40 / 4f;
                     }},
-                    new DrawBlurSpin("-fan", 0.6f * 9f) {{
+                    new DrawOffsetBlurSpin("-fan", 0.6f * 9f) {{
                         blurThresh = 0.6f;
                         x = -96 / 4f;
                         y = 90 / 4f;
@@ -714,7 +792,7 @@ public class RefineryBlocks {
         }};
         atmosphericCentrifuge = new AquaGenericCrafter("atmospheric-centrifuge") {{
             liquidOutputDirections = new int[]{1, 2, 3};
-            requirements(AquaCategories.refinery, with(metaglass, 150, copper, 255, ferricMatter, 150));
+            requirements(AquaCategories.refinery, with(metaglass, 150, copper, 255));
             size = 4;
             destroyEffect = new MultiEffect(Fx.dynamicExplosion, AquaFx.factoryDestroy);
             rotateDraw = false;
@@ -728,10 +806,7 @@ public class RefineryBlocks {
                     new AquaConsume(new ConsumeLiquid(cryogen, 6f)), 3f);
             outputLiquids = LiquidStack.with(argon, 0.25f, oxygen, 2f, nitrogen, 1.75f);
             squareSprite = false;
-            drawer = new DrawMulti(new DrawBetterRegion("-shadow") {{
-                layer = shadow;
-                drawIcon = false;
-            }}, new DrawRegion("-bottom"), new DrawOrbitRegions("-centrifuge", 4, 7f, 3.5f), new DrawLiquidTile(air) {{
+            drawer = new DrawMulti(new DrawBlockShadow(), new DrawRegion("-bottom"), new DrawOrbitRegions("-centrifuge", 4, 7f, 3.5f), new DrawLiquidTile(air) {{
                 alpha = 0.6f;
                 padding = 2;
             }}, new DrawLiquidTile(oxygen) {{
@@ -779,6 +854,7 @@ public class RefineryBlocks {
                 phaseOffset = 20;
             }}, new AquaDrawLiquidOutputs());
         }};
+        AlternativeBuildCosts.register(atmosphericCentrifuge, with(ferricMatter, 150, concrete, 300));
         electrolysisVat = new AquaGenericCrafter("electrolysis-vat"){{
             requirements(AquaCategories.refinery, with(metaglass, 250, copper, 300, silicon, 150));
             consumePower(3);
@@ -797,7 +873,21 @@ public class RefineryBlocks {
             rotate = true;
             rotateDraw = false;
             craftEffect = Fx.steamCoolSmoke;
-            drawer = new DrawMulti(new DrawDefault(), new DrawLiquidTile(water, 1), new DrawRegion("-top"), new AquaDrawLiquidOutputs());
+            drawer = new DrawMulti(new DrawBlockShadow(), new DrawDefault(), new DrawLiquidTile(water, 1), new DrawRegion("-top"), new AquaDrawLiquidOutputs(),new DrawGlowRegion("-glow") {{
+                alpha = 0.55f;
+                color = Color.valueOf("e68569");
+                glowIntensity = 0.4f;
+                glowScale = 5f;
+                layer = Layer.block + 3;
+                blending = Blending.additive;
+            }}, new DrawGlowRegion("-glow1") {{
+                alpha = 0.45f;
+                color = Color.valueOf("e68569");
+                glowIntensity = 0.35f;
+                glowScale = 6f;
+                layer = Layer.block + 3;
+                blending = Blending.additive;
+            }});
         }};
         haliteRefinery = new AquaGenericCrafter("halite-refinery"){{
             requirements(AquaCategories.refinery, with(metaglass, 600, silicon, 550, copper,1200, graphite, 250));
@@ -830,10 +920,7 @@ public class RefineryBlocks {
                     new LiquidStack(hydrogen, 17),
                     new LiquidStack(hydroxide, 34)
             };
-            drawer = new DrawMulti(new DrawBetterRegion("-shadow") {{
-                layer = shadow;
-                drawIcon = false;
-            }}, new DrawRegion("-bottom"), new DrawLiquidTile(hydroxide) {{
+            drawer = new DrawMulti(new DrawBlockShadow(), new DrawRegion("-bottom"), new DrawLiquidTile(hydroxide) {{
                 padBottom = 111 / 4f;
                 alpha = 0.8f;
             }}, new DrawLiquidTile(chlorine) {{
@@ -879,10 +966,7 @@ public class RefineryBlocks {
             consumeLiquid(bioPulp, 1.25f);
             outputItem = new ItemStack(coal, 5);
             outputLiquid = new LiquidStack(haze, 0.5f);
-            drawer = new DrawMulti(new DrawBetterRegion("-shadow") {{
-                layer = shadow;
-                drawIcon = false;
-            }}, new DrawDefault(), new DrawHeatOutput(), new DrawGlowRegion() {{
+            drawer = new DrawMulti(new DrawBlockShadow(), new DrawDefault(), new DrawHeatOutput(), new DrawGlowRegion() {{
                 glowIntensity = 0.7f;
                 glowScale = 9;
                 alpha = 0.5f;
@@ -919,10 +1003,7 @@ public class RefineryBlocks {
                     new ItemStack(nickel, 6),
                     new ItemStack(magnesiumPowder, 10)
             };
-            drawer = new DrawMulti(new DrawBetterRegion("-shadow") {{
-                layer = shadow;
-                drawIcon = false;
-            }}, new DrawRegion("-bottom"),
+            drawer = new DrawMulti(new DrawBlockShadow(), new DrawRegion("-bottom"),
                     new DrawWheel() {{
                         x = 4;
                         y = -4f;

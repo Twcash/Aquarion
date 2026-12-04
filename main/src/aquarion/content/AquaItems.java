@@ -1,12 +1,14 @@
 package aquarion.content;
 
 import aquarion.world.content.AquaItem;
+import aquarion.world.content.RadiationItem;
 import arc.graphics.Color;
 import mindustry.content.Items;
 import mindustry.content.Planets;
 import mindustry.type.Item;
 
 import static aquarion.content.AquaPlanets.*;
+import static mindustry.content.Items.tungsten;
 
 public class AquaItems {
     public static Item polymer, cuprite, calcium;
@@ -34,6 +36,7 @@ public class AquaItems {
     public static Item zinc;
     public static Item halite;
     public static Item potassium;
+    public static Item invar;
     public static Item compositeSteel;
     public static Item libraryCard;
     public static Item fluorite;
@@ -81,6 +84,7 @@ public class AquaItems {
         polymer = new Item("polymer", Color.valueOf("#eaeadf")) {{
             cost = 1.3f;
         }};
+        tungsten.hardness = 4;
         ferricMatter = new AquaItem("ferric-matter", Color.valueOf("#675b53")) {{
             cost = 0.5f;
             magnetism = 1;
@@ -143,6 +147,10 @@ public class AquaItems {
             cost = 1.1f;
             shownPlanets.add(Planets.serpulo);
         }};
+        invar = new Item("invar", Color.valueOf("99bc86")){{
+            cost = 1.3f;
+            shownPlanets.add(Planets.serpulo);
+        }};
         pitchblende = new AquaItem("pitchblende", Color.valueOf("#f1ffb2")) {{
             radioactivity = 2f;
             hardness = 4;
@@ -151,6 +159,7 @@ public class AquaItems {
         uranium = new AquaItem("uranium", Color.valueOf("#ffe1b4")) {{
             radioactivity = 2.5f;
             hardness = 4;
+
             decayTo = Items.thorium;
             buildable = false;
         }};
@@ -160,10 +169,18 @@ public class AquaItems {
             decayTo = Items.lead;
             buildable = false;
         }};
+        Items.fissileMatter.hidden = true;
+        Items.fissileMatter = null;
+        Items.fissileMatter = new RadiationItem("fissile-matter", Color.valueOf("8bbeb0")) {{
+            decayTime = 240;
+            decayItem = Items.lead;
+        }};
         Items.thorium = null;
-        Items.thorium = new AquaItem("thorium", Color.valueOf("#141314")) {{
+        Items.thorium = new RadiationItem("thorium", Color.valueOf("#141314")) {{
+            decayTime = 120;
             radioactivity = 1.5f;
-            decayTo = radium;
+            decayItem = Items.fissileMatter;
+            enrichProduct = true;
         }};
         Items.sporePod = null;
         Items.sporePod = new AquaItem("spore-pod", Color.valueOf("#a15bc4")) {{
@@ -191,5 +208,6 @@ public class AquaItems {
             cost = 1.2f;
         }};
         fluorite = new AquaItem("fluorite", Color.valueOf("9de0ba"));
+
     }
 }

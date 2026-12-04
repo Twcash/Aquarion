@@ -8,17 +8,13 @@ import arc.graphics.g2d.Draw;
 import arc.graphics.g2d.Lines;
 import arc.graphics.g2d.TextureRegion;
 import arc.math.Angles;
-import arc.math.Mat;
 import arc.math.Mathf;
 import arc.math.geom.Point2;
-import arc.math.geom.Vec2;
 import arc.struct.IntSeq;
 import arc.struct.ObjectSet;
 import arc.struct.Seq;
 import arc.util.Eachable;
 import arc.util.Time;
-import arc.util.Tmp;
-import aquarion.world.graphics.WaterReflections;
 import mindustry.entities.units.BuildPlan;
 import mindustry.game.Team;
 import mindustry.gen.Building;
@@ -32,7 +28,6 @@ import mindustry.world.blocks.power.Battery;
 import mindustry.world.blocks.power.PowerGenerator;
 import mindustry.world.blocks.power.PowerGraph;
 import mindustry.world.blocks.power.PowerNode;
-import mindustry.world.blocks.sandbox.PowerSource;
 import mindustry.world.meta.Env;
 import mindustry.world.modules.PowerModule;
 
@@ -40,10 +35,10 @@ import static mindustry.Vars.*;
 import static mindustry.core.Renderer.laserOpacity;
 
 public class PowerPylon extends PowerNode {
-    protected static BuildPlan otherReq;
-    protected static int returnInt = 0;
-    protected final static ObjectSet<PowerGraph> graphs = new ObjectSet<>();
-    protected static float maxRange;
+    public static BuildPlan otherReq;
+    public int returnInt = 0;
+    public static ObjectSet<PowerGraph> graphs = new ObjectSet<>();
+    public float maxRange;
     public TextureRegion cable;
     public TextureRegion cableEnd;
     public TextureRegion glow;
@@ -129,9 +124,8 @@ public class PowerPylon extends PowerNode {
         });
     }
     public static boolean isAllowedLinkTarget(Building build){
-        return build instanceof PowerPylonBuild || build instanceof PowerGenerator.GeneratorBuild || build instanceof Battery.BatteryBuild && build.block.insulated || build instanceof PowerSource.PowerSourceBuild || build instanceof PowerNodeBuild;
+        return build instanceof PowerPylonBuild || build instanceof PowerGenerator.GeneratorBuild || build instanceof Battery.BatteryBuild && build.block.insulated || build instanceof PowerNodeBuild;
     }
-    //Gotta keep this here OR ELSE
     @Override
     public void drawPlace(int x, int y, int rotation, boolean valid){
         Tile tile = world.tile(x, y);
@@ -304,12 +298,6 @@ public class PowerPylon extends PowerNode {
 
             Draw.z(Layer.power);
 
-            Mat saved = null; // ñ
-            if(WaterReflections.captureReflections){
-                saved = new Mat().set(Draw.trans());
-                Draw.trans(Tmp.m2.setToTranslation(0f, -2f * WaterReflections.reflectionGroundGap));
-            }
-
             for(int i = 0; i < power.links.size; i++){
                 Draw.alpha(laserOpacity);
                 Building link = world.build(power.links.get(i));
@@ -322,16 +310,14 @@ public class PowerPylon extends PowerNode {
                         vx = Mathf.cosDeg(angle1), vy = Mathf.sinDeg(angle1),
                         len1 = this.block.size * tilesize / 2f - 1.5f, len2 = link.block.size * tilesize / 2f - 1.5f;
                 Lines.stroke(thickness);
-                float angle = Angles.angle(x, y, link.x, link.y);
-                Vec2 pos1 = new Vec2(x, y), pos2 = new Vec2(link.x, link.y);
-                boolean reverse = pos1.x > pos2.x;
+                boolean reverse = x > link.x;
                 if(reverse)Draw.xscl = -1;
 
                 Lines.stroke(thickness);
                 Lines.line(cable, x + vx*len1, y + vy*len1, link.x - vx*len2, link.y - vy*len2, false);
-                Draw.rect(cableEnd, x + vx*len1, y + vy*len1, angle);
+                Draw.rect(cableEnd, x + vx*len1, y + vy*len1, angle1);
                 Draw.xscl = -1f;
-                Draw.rect(cableEnd, link.x - vx*len2, link.y - vy*len2, angle);
+                Draw.rect(cableEnd, link.x - vx*len2, link.y - vy*len2, angle1);
                 Draw.xscl = Draw.yscl = 1f;
                 Draw.color(Color.red);
                 Draw.alpha(Mathf.absin(Time.time, 4, 1) * this.power.graph.getSatisfaction()*0.25f);
@@ -341,7 +327,6 @@ public class PowerPylon extends PowerNode {
             }
 
             Draw.reset();
-            if(saved != null) Draw.trans(saved);
         }
 
         protected boolean linked(Building other){

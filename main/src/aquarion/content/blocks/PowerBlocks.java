@@ -1,55 +1,51 @@
 package aquarion.content.blocks;
 
 import aquarion.content.AquaCategories;
-import aquarion.content.AquaLiquids;
 import aquarion.content.AquaSounds;
 import aquarion.world.blocks.power.*;
-import aquarion.world.content.AquaLiquid;
 import aquarion.world.drawers.*;
 import aquarion.world.graphics.AquaFx;
 import arc.func.Cons;
 import arc.graphics.Color;
 import arc.struct.Seq;
-import mindustry.content.Blocks;
 import mindustry.content.Fx;
-import mindustry.content.Items;
-import mindustry.content.Planets;
 import mindustry.ctype.UnlockableContent;
 import mindustry.entities.effect.MultiEffect;
 import mindustry.gen.Sounds;
 import mindustry.type.Category;
 import mindustry.type.ItemStack;
 import mindustry.type.LiquidStack;
-import mindustry.type.UnitType;
 import mindustry.world.Block;
 import mindustry.world.blocks.power.*;
-import mindustry.world.blocks.sandbox.PowerSource;
-import mindustry.world.blocks.units.Reconstructor;
-import mindustry.world.consumers.ConsumeItems;
 import mindustry.world.draw.*;
 import mindustry.world.meta.BuildVisibility;
 import mindustry.world.meta.Env;
-import mindustry.world.blocks.power.ImpactReactor;
 
 import static aquarion.content.AquaItems.*;
 import static aquarion.content.AquaLiquids.*;
 import static aquarion.content.AquaPlanets.*;
-import static aquarion.content.AquaUnitTypes.*;
-import static aquarion.content.AquaUnitTypes.verglas;
 import static aquarion.world.graphics.Renderer.Layer.heat;
-import static aquarion.world.graphics.Renderer.Layer.shadow;
 import static mindustry.content.Items.*;
 import static mindustry.content.Liquids.*;
 import static mindustry.type.ItemStack.with;
 
 public class PowerBlocks {
-    public static Block defunctGenerator, largeDefunctGenerator, miniumReactor, singularityReactor, advSolarGen, defunctNode, leadBurner, petroleumEngine, heatExchanger, energyBank, voltageSupplyUnit, turbineDynamo, solarGenerator, hydroxideReactor, heatEngine, pylon, outlet, capacitorBank, ionBattery, radiator, compressor, fumeEngine;
+    public static Block ejector;
+    public static Block lightningRod;
+    public static Block miniumReactor, singularityReactor, advSolarGen, leadBurner, petroleumEngine, heatExchanger,transpositionTower, energyBank, transformer,smallTurbine, turbineDynamo, solarGenerator, hydroxideReactor, heatEngine, pylon, outlet, capacitorBank, ionBattery, radiator, compressor, fumeEngine;
 
     public static <T extends UnlockableContent> void overwrite(UnlockableContent target, Cons<T> setter) {
         setter.get((T) target);
     }
 
     public static void loadContent() {
+        lightningRod = new LightningRod("lightning-rod"){{
+            requirements(Category.power, with(copper, 120, lead, 100, silicon, 80));
+            size = 2;
+            health = 2000;
+            insulated = true;
+            envDisabled |= Env.underwater;
+        }};
         solarGenerator = new SolarGenerator("solar-generator") {{
             requirements(Category.power, with(lead, 150, nickel, 150, silicon, 200));
             size = 4;
@@ -60,9 +56,7 @@ public class PowerBlocks {
             powerProduction = 2.75f;
             baseExplosiveness = 1;//funny
             envDisabled |= Env.underwater;
-            drawer = new DrawMulti(new DrawBetterRegion("-shadow") {{
-                layer = shadow;
-            }}, new DrawDefault(), new DrawGlowRegion() {{
+            drawer = new DrawMulti(new DrawBlockShadow(), new DrawDefault(), new DrawGlowRegion() {{
                 glowIntensity = 0.7f;
                 glowScale = 12;
                 alpha = 0.4f;
@@ -80,38 +74,10 @@ public class PowerBlocks {
             baseExplosiveness = 2;//funnier
             envDisabled |= Env.underwater;
         }};
-        defunctNode = new PowerNode("defunct-node"){{
-            consumesPower = outputsPower = true;
-            consumePowerBuffered(500);
-            health = 200;
-            destroyEffect = new MultiEffect(Fx.dynamicExplosion, AquaFx.factoryDestroy);
-            laserRange = 8;
-            buildVisibility = BuildVisibility.sandboxOnly;
-            category = Category.power;
-        }};
 
-        defunctGenerator = new PowerSource("defunct-generator"){{
-            requirements(Category.power, with(silicon, 1200, lead, 500));
-            size = 2;
-            buildVisibility = BuildVisibility.sandboxOnly;
-            category = Category.power;
-            powerProduction = 4;
-            baseExplosiveness = 2;
-            maxNodes = 10;
-            maxRange = 1;
-            laserRange = 1;
-        }};
-        largeDefunctGenerator = new PowerSource("large-defunct-generator"){{
-            requirements(Category.power, with(silicon, 1500, lead, 750, metaglass, 500));
-            size = 3;
-            buildVisibility = BuildVisibility.sandboxOnly;
-            category = Category.power;
-            powerProduction = 8;
-            baseExplosiveness = 4;
-            maxNodes = 10;
-            maxRange = 1;
-            laserRange = 1;
-        }};
+
+
+
         leadBurner = new GenericGenerator("lead-burner"){{
             requirements(Category.power, with(lead, 70, copper, 80));
             consumeLiquid(air, 1/3f);
@@ -128,9 +94,7 @@ public class PowerBlocks {
             squareSprite = false;
 
             outputItem = new ItemStack(minium, 1);
-            drawer = new DrawMulti(new DrawBetterRegion("-shadow") {{
-                layer = shadow;
-            }}, new DrawDefault(), new DrawLiquidTile(air, 2), new DrawBlurFadeRegion("-rotator", 2), new DrawRegion("-top"));
+            drawer = new DrawMulti(new DrawBlockShadow(), new DrawDefault(), new DrawLiquidTile(air, 2), new DrawBlurFadeRegion("-rotator", 2), new DrawRegion("-top"));
         }};
         hydroxideReactor = new HeaterGenerator("hydroxide-reactor") {{
             requirements(Category.power, with(ferricMatter, 500, silicon, 1200, copper, 900, graphite, 500));
@@ -154,9 +118,7 @@ public class PowerBlocks {
                     Fx.mineSmall,
                     AquaFx.hydroxideReactorGenerate
             );
-            drawer = new DrawMulti(new DrawBetterRegion("-shadow") {{
-                layer = shadow;
-            }}, new DrawRegion("-bottom"), new DrawLiquidTile(hydroxide) {{
+            drawer = new DrawMulti(new DrawBlockShadow(), new DrawRegion("-bottom"), new DrawLiquidTile(hydroxide) {{
                 alpha = 0.8f;
                 padTop = 6;
                 padLeft = padBottom = padRight = 4;
@@ -204,6 +166,39 @@ public class PowerBlocks {
             consumeLiquids(LiquidStack.with(haze, 8.5f ,water, 10));
             drawer = new DrawMulti(new DrawDefault(), new DrawRegion("-top"));
         }};
+        smallTurbine = new ConsumeGenerator("small-turbine") {{
+            requirements(Category.power, with(copper, 800, graphite, 250, silicon, 600));
+            consumeLiquid(haze, 4f);
+            powerProduction = 8.5f;
+            insulated = true;
+            liquidCapacity = 1500;
+            generateEffectRange = 4.5f / 4f;
+            effectChance = 0.09f;
+            generateEffect = Fx.steam;
+            destroyEffect = new MultiEffect(Fx.dynamicExplosion, AquaFx.factoryDestroy);
+            ambientSound = AquaSounds.machine7;
+            ambientSoundVolume = 0.05f;
+            size = 4;
+            squareSprite = false;
+            drawer = new DrawMulti(new DrawBlockShadow(), new DrawRegion("-bottom"), new DrawRegion("-fan"){{
+                spinSprite = true;
+                rotateSpeed = 6;
+            }}, new DrawRegion("-fan"){{
+                spinSprite = true;
+                rotateSpeed = -6;
+                rotation = 22.5f;
+            }}, new DrawParticles() {{
+                color = Color.gray;
+                alpha = 0.2f;
+                particleRad = 3.5f * 4f;
+                particleSize = 4;
+            }}, new DrawBlurSpin("-fan", 12), new DrawParticles() {{
+                color = Color.white;
+                alpha = 0.5f;
+                particleRad = 3f * 4f;
+                particleSize = 3.5f;
+            }}, new DrawDefault());
+        }};
         turbineDynamo = new ConsumeGenerator("turbine-dynamo") {{
             requirements(Category.power, with(lead, 1500, metaglass, 1200, cupronickel, 1200, graphite, 400));
             size = 10;
@@ -218,9 +213,7 @@ public class PowerBlocks {
             insulated = true;
             powerProduction = 155;
             consumeLiquid(haze, 34);
-            drawer = new DrawMulti(new DrawBetterRegion("-shadow") {{
-                layer = shadow;
-            }}, new DrawRegion("-bottom"), new DrawBlurSpin("-fan", 6), new DrawBlurSpin("-fan", 4), new DrawBlurSpin("-fan", 2), new DrawLiquidTile(haze, 7) {{
+            drawer = new DrawMulti(new DrawBlockShadow(), new DrawRegion("-bottom"), new DrawOffsetBlurSpin("-fan", 6), new DrawOffsetBlurSpin("-fan", 4), new DrawOffsetBlurSpin("-fan", 2), new DrawLiquidTile(haze, 7) {{
                 alpha = 0.6f;
             }}, new DrawRegion("-mid"), new DrawRadialEngine() {{
                 radius = 7;
@@ -425,9 +418,7 @@ public class PowerBlocks {
                     Fx.steam,
                     Fx.mineSmall
             );
-            drawer = new DrawMulti(new DrawBetterRegion("-shadow") {{
-                layer = shadow;
-            }}, new DrawRegion("-bottom"), new DrawLiquidTile(fumes, 2), new DrawRegion("-cookie"),
+            drawer = new DrawMulti(new DrawBlockShadow(), new DrawRegion("-bottom"), new DrawLiquidTile(fumes, 2), new DrawRegion("-cookie"),
                     //sigh
                     new DrawBetterRegion("-coil") {{
                         spinSprite = true;
@@ -511,8 +502,16 @@ public class PowerBlocks {
             requirements(Category.power, with(silicon, 15));
             shownPlanets.addAll(fakeErekir, fakeSerpulo, tantros2, qeraltar);
             maxRange = 12;
-            laserRange = 12;
             maxNodes = 9;
+            alwaysUnlocked = true;
+            schematicPriority = 8;
+        }};
+        transpositionTower = new PowerPylon("transposition-tower"){{
+            requirements(Category.power, with(silicon, 90, polymer, 40, steel, 5));
+            shownPlanets.addAll(fakeErekir, fakeSerpulo, tantros2, qeraltar);
+            maxRange = 25;
+            maxNodes = 6;
+            size = 2;
             alwaysUnlocked = true;
             schematicPriority = 8;
         }};
@@ -527,8 +526,28 @@ public class PowerBlocks {
             regionRotated1 = 1;
             schematicPriority = 9;
             destroyEffect = new MultiEffect(Fx.dynamicExplosion, AquaFx.factoryDestroy);
-            drawer = new DrawMulti(new DrawDefault(), new DrawSideRegion());
+            drawer = new DrawMulti(new DrawDefault(), new DrawSideRegionNew());
         }};
+        transformer = new PowerOutlet("transformer") {{
+            requirements(Category.power, with(steel, 10, copper, 60, metaglass, 10));
+            shownPlanets.addAll(fakeErekir, fakeSerpulo, tantros2, qeraltar);
+            rotate = true;
+            health = 300;
+            rotateDraw = false;
+            powerProduction = 3;
+            alwaysUnlocked = true;
+            regionRotated1 = 1;
+            schematicPriority = 9;
+            consumeLiquid(ammonia, 1/6f);
+            destroyEffect = new MultiEffect(Fx.dynamicExplosion, AquaFx.factoryDestroy);
+            drawer = new DrawMulti(new DrawDefault(), new mindustry.world.draw.DrawLiquidTile(ammonia){{alpha = 0.6f;}}, new mindustry.world.draw.DrawRegion("-top"), new DrawSideRegion(), new DrawGlowRegion() {{
+                glowIntensity = 0.7f;
+                glowScale = 3;
+                alpha = 0.4f;
+                color = Color.valueOf("f5c5aa");
+            }});
+        }};
+
         energyBank = new Battery("energy-bank") {{
             requirements(Category.power, with(copper, 30));
             size = 1;
@@ -536,9 +555,7 @@ public class PowerBlocks {
             researchCostMultiplier = 0;
             destroyEffect = new MultiEffect(Fx.dynamicExplosion, AquaFx.factoryDestroy);
             consumePowerBuffered(1000);
-            drawer = new DrawMulti(new DrawBetterRegion("-shadow") {{
-                layer = shadow;
-            }}, new DrawDefault(), new DrawGlowRegion() {{
+            drawer = new DrawMulti(new DrawBlockShadow(), new DrawDefault(), new DrawGlowRegion() {{
                 glowIntensity = 0.7f;
                 glowScale = 3;
                 alpha = 0.4f;
@@ -550,9 +567,7 @@ public class PowerBlocks {
             size = 4;
             insulated = true;
             consumePowerBuffered(20000);
-            drawer = new DrawMulti(new DrawBetterRegion("-shadow") {{
-                layer = shadow;
-            }}, new DrawDefault());
+            drawer = new DrawMulti(new DrawBlockShadow(), new DrawDefault());
         }};
         ionBattery = new Battery("ion-battery") {{
             requirements(Category.power, with(aluminum, 120, silicon, 200, copper, 100));
@@ -560,9 +575,7 @@ public class PowerBlocks {
             insulated = true;
             researchCostMultiplier = 0;
             consumePowerBuffered(60000);
-            drawer = new DrawMulti(new DrawBetterRegion("-shadow") {{
-                layer = shadow;
-            }}, new DrawDefault(), new DrawGlowRegion() {{
+            drawer = new DrawMulti(new DrawBlockShadow(), new DrawDefault(), new DrawGlowRegion() {{
                 glowIntensity = 0.7f;
                 glowScale = 9;
                 alpha = 0.4f;
@@ -587,9 +600,7 @@ public class PowerBlocks {
             ambientSound = Sounds.loopCircuit;
             ambientSoundVolume = 0.06f;
             outputLiquid = new LiquidStack(slag, 0.125f);
-            drawer = new DrawMulti(new DrawBetterRegion("-shadow") {{
-                layer = shadow;
-            }}, new DrawDefault(), new DrawGlowRegion() {{
+            drawer = new DrawMulti(new DrawBlockShadow(), new DrawDefault(), new DrawGlowRegion() {{
                 glowIntensity = 0.7f;
                 glowScale = 9;
                 alpha = 0.4f;
@@ -618,9 +629,7 @@ public class PowerBlocks {
             effect = AquaFx.heatEngineGenerate;
             generateEffectRange = this.size * 8/2f;
             warmupSpeed = 0.0001f;
-            drawer = new DrawMulti(new DrawBetterRegion("-shadow") {{
-                layer = shadow;
-            }},new DrawRegion("-bottom"), new DrawLiquidTile(water, 4), new DrawOrbitRegions("-weeeeee", 24, 24f, 3f){{
+            drawer = new DrawMulti(new DrawBlockShadow(),new DrawRegion("-bottom"), new DrawLiquidTile(water, 4), new DrawOrbitRegions("-weeeeee", 24, 24f, 3f){{
                 spinSprite = true;
                 rotateSpeed = -1.5f;
             }}, new DrawRadialEngine(){{
@@ -635,20 +644,38 @@ public class PowerBlocks {
                     sides = 1;
             }}, new DrawDefault(), new DrawHeatInputBitmask("-heats"));
         }};
+        ejector = new SingularityEjector("core-ejector"){{
+            requirements(Category.effect, with(silicon, 300, lead, 200));
+            size = 3;
+        }};
         singularityReactor = new VoidGenerator("singularity-reactor"){{
             requirements(Category.power, with(silicon, 1200, lead, 500));
             size = 9;
             buildVisibility = BuildVisibility.sandboxOnly;
             category = Category.power;
             destroyEffect = new MultiEffect(Fx.dynamicExplosion, AquaFx.factoryDestroy);
-            powerProduction = 4;
+            maxHeat = 700f;
+            overloadInput = 600;
             baseExplosiveness = 2;
+            heatPerItem = 75f;
+            drawer = new DrawMulti(new DrawDefault(), new DrawParticles() {{
+                color = Color.white;
+                alpha = 0.7f;
+                particles = 60;
+                reverse = false;
+                particleRad = 7 * 8f;
+                particleSize = 10;
+                poly = false;
+            }}, new DrawParticles() {{
+                color = Color.white;
+                alpha = 0.8f;
+                particles = 30;
+                particleLife = 120;
+                reverse = false;
+                particleRad = 5 * 8f;
+                particleSize = 11;
+                poly = false;
+            }});
         }};
-
-        //Overwrite vanilla blocks
-
-        overwrite(Blocks.impactReactor, (ImpactReactor r) ->{
-            r.itemDuration = 120f;
-        });
     }
 }

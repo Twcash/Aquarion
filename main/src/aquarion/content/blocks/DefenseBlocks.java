@@ -1,23 +1,21 @@
 package aquarion.content.blocks;
 
+import aquarion.content.AquaStatuses;
 import aquarion.world.AI.NewMissileAI;
-import aquarion.world.MultiBlockLib.drawrr.DrawRegionCenterSymmetry;
 import aquarion.world.MultiBlockLib.drawrr.DrawRegionRotated;
-import aquarion.world.blocks.defense.AquaWall;
-import aquarion.world.blocks.defense.MissileBlock;
+import aquarion.world.blocks.defense.*;
 import aquarion.world.blocks.payload.ReagentMix;
+import aquarion.world.blocks.radioloy.RadioactiveBlock;
 import aquarion.world.graphics.AquaFx;
 import aquarion.world.graphics.AquaPal;
 import arc.graphics.Color;
 import arc.graphics.g2d.Lines;
-import mindustry.ai.types.CommandAI;
-import mindustry.ai.types.FlyingAI;
-import mindustry.ai.types.MissileAI;
+import arc.math.Mathf;
 import mindustry.content.Fx;
+import mindustry.content.Items;
 import mindustry.content.Liquids;
 import mindustry.content.Planets;
 import mindustry.entities.Effect;
-import mindustry.entities.abilities.ForceFieldAbility;
 import mindustry.entities.abilities.MoveEffectAbility;
 import mindustry.entities.bullet.BasicBulletType;
 import mindustry.entities.bullet.EmptyBulletType;
@@ -39,20 +37,28 @@ import mindustry.world.meta.BuildVisibility;
 import mindustry.world.meta.Env;
 
 import static aquarion.content.AquaItems.*;
-import static aquarion.content.AquaPlanets.*;
+import static aquarion.content.AquaLiquids.ammonia;
+import static aquarion.content.AquaLiquids.petroleum;
+import static aquarion.content.AquaPlanets.fakeSerpulo;
 import static arc.graphics.g2d.Draw.color;
 import static arc.graphics.g2d.Lines.stroke;
+import static mindustry.content.Blocks.forceProjector;
 import static mindustry.content.Items.*;
 import static mindustry.type.ItemStack.with;
 
 public class DefenseBlocks {
-    public static Block forceGenerator, meteor, defunctWall, smallDefunctWall, chalkalloyWall, chalkalloyWallLarge, zincWall, hugeZincWall, polymerWall, hugePolymerWall, steelWall, hugeSteelWall, nickelWall, hugeNickelWall, nickelBarricade, bauxiteWall, hugeBauxiteWall, aluminumWall, hugeAluminumWall,
-            cupronickelWall, hugeCupronickelWall, cupronickelBarricade, vesta, ferrosilconWall, hugeFerrosiliconWall, bauxiteBarricade, defunctForceSynthesizer
+    public static Block forceGenerator, testblock, meteor, chalkalloyWall, chalkalloyWallLarge, zincWall, hugeZincWall, polymerWall, hugePolymerWall, steelWall, hugeSteelWall, nickelWall, hugeNickelWall, nickelBarricade, bauxiteWall, hugeBauxiteWall, aluminumWall, hugeAluminumWall,
+            cupronickelWall, hugeCupronickelWall, cupronickelBarricade, vesta, ferrosilconWall, hugeFerrosiliconWall, bauxiteBarricade, ferricWall, ferricWallLarge, thoriumCube
     //I have no clue where to put these so I'll put them here
-    ,dolomiteReagentMix, sandClump;
+    ,dolomiteReagentMix, sandClump, largeForceProjector, diminutionProjector, RecoveryProjector,invarWall,invarWallLarge;
 
 
     public static void loadContent() {
+        testblock = new NukeBlock("testblock"){{
+            requirements(Category.units, BuildVisibility.sandboxOnly, with());
+            alwaysUnlocked = true;
+            health = 100;
+        }};
         dolomiteReagentMix = new ReagentMix("dolomite-mixture"){{
             size = 2;
             containing.add(new ItemStack(sand, 15), new ItemStack(calcium, 5), new ItemStack(magnesiumPowder, 5));
@@ -62,14 +68,14 @@ public class DefenseBlocks {
             containing.add(new ItemStack(sand, 45));
         }};
         meteor = new MissileBlock("meteor"){{
-            requirements(Category.turret, with(copper, 90, lead, 60, graphite, 90));
+            requirements(Category.units, with(graphite, 20, copper, 40));
             size = 1;
             canMirror = false;
             drawer = new DrawRegionRotated(){{
                 suffix = "-rot";
                 x = 4;
             }};
-            consumePower(2);
+            consumeLiquid(Liquids.oil,0.1f);
             addLink(1,0,1);
             spawn = new MissileUnitType("meteor-unit"){{
                 speed = 4.6f;
@@ -83,9 +89,8 @@ public class DefenseBlocks {
                 engineSize = 3.1f;
                 engineOffset = 10f;
                 controller = u -> new NewMissileAI();
-                rotateSpeed = 0.25f;
+                rotateSpeed = 1.1f;
                 drawCell = false;
-                circleTarget = true;
                 trailLength = 18;
                 missileAccelTime = 50f;
                 lowAltitude = true;
@@ -104,7 +109,7 @@ public class DefenseBlocks {
                     deathExplosionEffect = Fx.massiveExplosion;
                     shootOnDeath = true;
                     shake = 10f;
-                    bullet = new ExplosionBulletType(300f, 25f){{
+                    bullet = new ExplosionBulletType(500f, 35f){{
                         hitColor = Pal.redLight;
                         shootEffect = new MultiEffect(Fx.massiveExplosion, new WaveEffect(){{
                             lifetime = 20f;
@@ -125,7 +130,7 @@ public class DefenseBlocks {
             }};
         }};
         vesta = new MissileBlock("vesta"){{
-            requirements(Category.turret, with(metaglass, 250, silicon, 500, copper, 500, polymer, 150));
+            requirements(Category.units, with(metaglass, 60, silicon, 50, cupronickel, 80, graphite, 60));
             size = 1;
             canMirror = false;
             drawer = new DrawRegionRotated(){{
@@ -133,8 +138,9 @@ public class DefenseBlocks {
                 x = 4;
             }};
             range = 400;
-            time = 600;
-            consumePower(6);
+            liquidCapacity = 240;
+            time = 360;
+            consumeLiquid(petroleum, .5f);
             addLink(1,0,1, -1,0,1,2,0,1);
             spawn = new MissileUnitType("vesta-unit"){{
                 speed = 2.6f;
@@ -162,7 +168,7 @@ public class DefenseBlocks {
                 targetAir = true;
                 targetUnderBlocks = false;
                 fogRadius = 6f;
-                health = 400;
+                health = 500;
                 weapons.add(new Weapon(){{
                     shootCone = 360f;
                     mirror = false;
@@ -411,31 +417,86 @@ public class DefenseBlocks {
             health = 110 * 4 * 4;
             size = 2;
         }};
-        smallDefunctWall = new Wall("defunct-wall-small"){{
-            requirements(Category.defense, ItemStack.with(lead, 10, silicon, 15));
-            size = 1;
-            destroyEffect = AquaFx.factoryDestroyDefunct;
-            health = 250;
-            buildVisibility = BuildVisibility.sandboxOnly;
-            category = Category.defense;
+
+        ferricWall = new Wall("ferric-wall"){{
+            shownPlanets.addAll(Planets.serpulo, fakeSerpulo);
+            requirements(Category.defense, with(ferricMatter, 6));
+            health = 160 * 4;
+            armor = 2;
         }};
-        defunctWall = new Wall("defunct-wall"){{
-            requirements(Category.defense, ItemStack.mult(smallDefunctWall.requirements, 4));
+        ferricWallLarge = new Wall("ferric-wall-large"){{
+            shownPlanets.addAll(Planets.serpulo, fakeSerpulo);
+            requirements(Category.defense, ItemStack.mult(ferricWall.requirements, 4));
+            health = 160 * 4*4;
             size = 2;
-            health = 1000;
-            destroyEffect = AquaFx.factoryDestroyDefunct;
-            buildVisibility = BuildVisibility.sandboxOnly;
-            category = Category.defense;
+            armor = 2;
         }};
-        forceGenerator = new ForceProjector("force-generator"){{
+        invarWall = new Wall("invar-wall"){{
+            shownPlanets.addAll(Planets.serpulo, fakeSerpulo);
+            requirements(Category.defense, with(invar, 6));
+            health = 250 * 4;
+            armor = 5;
+        }};
+        invarWallLarge = new Wall("invar-wall-large"){{
+            shownPlanets.addAll(Planets.serpulo, fakeSerpulo);
+            requirements(Category.defense, ItemStack.mult(invarWall.requirements, 4));
+            health = 250 * 4*4;
+            size = 2;
+            armor = 5;
+        }};
+        largeForceProjector = new ForceProjector("large-force-projector"){{
+            shownPlanets.addAll(Planets.serpulo, fakeSerpulo);
+            requirements(Category.effect, ItemStack.mult(forceProjector.requirements, 4));
+            size = 5;
+            phaseRadiusBoost = 120f;
+            radius = 240;
+            shieldHealth = 2450f;
+            cooldownNormal = 5.8f;
+            sides = 12;
+            cooldownLiquid = 6.0f;
+            cooldownBrokenBase = 3.5f;
+            phaseShieldBoost = 1500;
+            coolantConsumption = 60;
+            itemConsumer = consumeItem(Items.phaseFabric).boost();
+            consumePower(25f);
+        }};
+        diminutionProjector = new StatusProjector("diminution-projector"){{
+            requirements(Category.effect, ItemStack.with(silicon, 250, chalkalloy, 200, invar, 150));
+            size = 3;
+            effect = AquaStatuses.diminished;
+            consumePower(7);
+        }};
+        RecoveryProjector = new StatusProjector("recovery-projector"){{
+            requirements(Category.effect, ItemStack.with(ferricMatter, 250, silicon, 300, concrete , 200));
+            size = 2;
+            effect =  AquaStatuses.recovery;
+            reload = 240;
+            applyEnemy = false;
+            applyEffect = AquaFx.recovery;
+            shootEffect = AquaFx.recoveryRing;
+            statusTime = 120;
+            range = 120;
+            consumeLiquid(ammonia, 1);
+            consumePower(2);
+        }};
+        thoriumCube = new RadioactiveBlock("thorium-cube"){{
+            requirements(Category.defense, ItemStack.with(thorium, 60));
+            size = 1;
+        }};
+        forceGenerator = new ForceGenerator("force-generator"){{
             requirements(Category.effect, ItemStack.with(silicon, 250, copper, 1000, metaglass, 200));
             size = 3;
             squareSprite = false;
-            consumeLiquid(Liquids.water, 2);
-            consumePower(9);
+            consumeLiquid(Liquids.water, 5);
+            consumePower(4);
             shieldHealth = 1500;
             cooldownBrokenBase = 2f;
             cooldownNormal = 0.5f;
+            rotateBoostAmount = 45;
+            itemCapacity = 20;
+            phaseRadiusBoost = 80* Mathf.sqrt(2);
+            itemConsumer = consumeItem(minium, 4).boost();
+            phaseUseTime = 120;
             radius = 200;
             sides = 4;
             destroyEffect = new MultiEffect(Fx.dynamicExplosion, AquaFx.factoryDestroy);
@@ -461,29 +522,7 @@ public class DefenseBlocks {
                             Lines.poly(e.x, e.y, 4, 150-3*e.time, 0);
                         });
         }};
-        defunctForceSynthesizer = new ForceProjector("defunct-force-synthesizer"){{
-            requirements(Category.effect, ItemStack.with(silicon, 250, copper, 1000, metaglass, 200));
-            size = 4;
-            squareSprite = false;
-            consumePower(12);
-            shieldHealth = 3000;
-            cooldownBrokenBase = 3f;
-            cooldownNormal = 0.5f;
-            radius = 200;
-            sides = 4;
-            shieldRotation = 45f;
-            destroyEffect = new MultiEffect(Fx.dynamicExplosion, AquaFx.factoryDestroy);
-            shieldBreakEffect = new Effect(80, e -> {
-                color(e.color);
-                stroke(3f * e.fout());
-                Lines.poly(e.x, e.y, 4, 200-200*(e.time/e.lifetime), 45);
-            });
-            forceShrinkEffect = new Effect(10, e -> {
-                color(e.color);
-                stroke(3f * e.fout());
-                Lines.poly(e.x, e.y, 4, 150-3*e.time, 45);
-            });
-        }};
+
 
     }
 }
