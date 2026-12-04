@@ -41,7 +41,7 @@ public class Author {
                 new Author("Norax", "aquarion.menu.desc_Norax", "https://github.com/Noraxx1", "Norax", Icon.players, true),
                 new Author("Lordshen", "aquarion.menu.desc_Norax", "", "", Icon.players, false),
                 new Author("cattomancer", "aquarion.menu.desc_Norax", "", "", Icon.players, false),
-                new Author("ashes", "aquarion.menu.desc_Norax", "", "", Icon.players, false)
+                new Author("ashes", "aquarion.menu.desc_Norax", "", "", Icon.players, false),
                 new Author("MASTERZSS", "aquarion.menu.desc_Norax", "https://github.com/X4MASTER", "MASTERZSS", Icon.players, true)
          );
     }
