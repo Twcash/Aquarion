@@ -1,6 +1,7 @@
 package aquarion.world.blocks.defense;
 
 import aquarion.annotations.Annotations.Load;
+import aquarion.world.Uti.AquaStats;
 import aquarion.world.graphics.AquaFx;
 import arc.graphics.g2d.Draw;
 import arc.graphics.g2d.TextureRegion;
@@ -17,6 +18,10 @@ import mindustry.graphics.Pal;
 import mindustry.type.StatusEffect;
 import mindustry.world.Block;
 import mindustry.world.Tile;
+import mindustry.world.meta.Stat;
+import mindustry.world.meta.StatUnit;
+
+import static mindustry.world.meta.Stat.*;
 
 import static mindustry.Vars.tilesize;
 import static mindustry.Vars.world;
@@ -33,15 +38,20 @@ public class StatusProjector extends Block {
     public Effect applyEffect = Fx.sapped;
     public Effect shootEffect = AquaFx.diminutionRing;
     public float statusTime = 600;
-    public float range = 100;
+    public float effectRange = 100;
     public float reload = 360;
+
+    public void setStats() {
+        stats.add(Stat.range, effectRange/4f, StatUnit.blocks);
+        stats.add(Stat.reload, 60/reload, StatUnit.perSecond);
+    }
 
     @Override
     public void drawPlace(int x, int y, int rotation, boolean valid){
         Tile tile = world.tile(x, y);
 
         Draw.color(Pal.placing);
-        Drawf.circles(x * tilesize + offset, y * tilesize + offset, range*2);
+        Drawf.dashCircle(x * tilesize + offset, y * tilesize + offset, effectRange*2, Pal.yellowBoltFront);
 
         Draw.reset();
     }
@@ -57,13 +67,13 @@ public class StatusProjector extends Block {
             if (progress >= 1) {
                 progress %= 1;
                 shootEffect.at(x,y);
-                if(applyEnemy){Units.nearbyEnemies(this.team, x, y, range*2, unit -> {
+                if(applyEnemy){Units.nearbyEnemies(this.team, x, y, effectRange*2, unit -> {
                     if (unit != null && !unit.dead) {
                         unit.apply(effect, statusTime);
                         applyEffect.at(unit.x, unit.y);
                     };
                 });} else {
-                    Units.nearby(this.team, x, y, range*2, unit -> {
+                    Units.nearby(this.team, x, y, effectRange*2, unit -> {
                         if (unit != null && !unit.dead) {
                             unit.apply(effect, statusTime);
                             applyEffect.at(unit.x, unit.y);
@@ -74,7 +84,7 @@ public class StatusProjector extends Block {
         }
         @Override
         public void drawSelect(){
-            Drawf.circles(x, y, range*2, team.color);
+            Drawf.dashCircle(x, y, effectRange*2, team.color);
         }
         @Override
         public void draw(){

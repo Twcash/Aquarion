@@ -2,6 +2,7 @@ package aquarion.content.blocks;
 
 import aquarion.content.*;
 import aquarion.world.blocks.AlternativeBuildCosts;
+import aquarion.world.blocks.defense.StatusProjector;
 import aquarion.world.blocks.payload.InitializationBay;
 import aquarion.world.blocks.units.*;
 import aquarion.world.graphics.AquaFx;
@@ -21,6 +22,7 @@ import mindustry.world.meta.BuildVisibility;
 import mindustry.world.meta.Env;
 
 import static aquarion.content.AquaItems.*;
+import static aquarion.content.AquaLiquids.ammonia;
 import static aquarion.content.AquaUnitTypes.*;
 import static mindustry.content.Items.*;
 import static mindustry.content.Liquids.hydrogen;
@@ -28,7 +30,7 @@ import static mindustry.content.Liquids.oil;
 import static mindustry.type.ItemStack.with;
 
 public class UnitBlocks {
-    public static Block voltaic, regality, reinforcedFraming, armamentMounting, initializationBay, concussorPad, statusApplier, mite ,pillage, solder,  weld, bulwark, pugnate, rampart, crest, reave, soar, raze, shatter, castellan, unitByte, index, tuple, infantryPad, apothecary;
+    public static Block voltaic, regality, reinforcedFraming, armamentMounting, initializationBay, concussorPad, statusApplier, mite ,pillage, solder,  weld, bulwark, pugnate, rampart, crest, reave, soar, raze, shatter, castellan, unitByte, index, tuple, infantryPad, RecoveryProjector, apothecary;
     
     public static <T extends UnlockableContent> void overwrite(UnlockableContent target, Cons<T> setter) {
         setter.get((T) target);
@@ -84,6 +86,19 @@ public class UnitBlocks {
             }});
             consumePower(10);
             size =5;
+        }};
+        RecoveryProjector = new StatusProjector("recovery-projector"){{
+            requirements(Category.units, ItemStack.with(ferricMatter, 250, silicon, 300, concrete , 200));
+            size = 2;
+            effect =  AquaStatuses.recovery;
+            reload = 240;
+            applyEnemy = false;
+            applyEffect = AquaFx.recovery;
+            shootEffect = AquaFx.recoveryRing;
+            statusTime = 120;
+            effectRange = 120;
+            consumeLiquid(ammonia, 1);
+            consumePower(2);
         }};
         reinforcedFraming = new Wall("reinforced-framing"){{
             requirements(Category.units, with(lead, 90, concrete, 90));

@@ -50,7 +50,7 @@ public class DefenseBlocks {
     public static Block forceGenerator, testblock, meteor, chalkalloyWall, chalkalloyWallLarge, zincWall, hugeZincWall, polymerWall, hugePolymerWall, steelWall, hugeSteelWall, nickelWall, hugeNickelWall, nickelBarricade, bauxiteWall, hugeBauxiteWall, aluminumWall, hugeAluminumWall,
             cupronickelWall, hugeCupronickelWall, cupronickelBarricade, vesta, ferrosilconWall, hugeFerrosiliconWall, bauxiteBarricade, ferricWall, ferricWallLarge, thoriumCube
     //I have no clue where to put these so I'll put them here
-    ,dolomiteReagentMix, sandClump, largeForceProjector, diminutionProjector, RecoveryProjector,invarWall,invarWallLarge;
+    ,dolomiteReagentMix, sandClump, largeForceProjector, diminutionProjector, invarWall, invarWallLarge;
 
 
     public static void loadContent() {
@@ -450,12 +450,12 @@ public class DefenseBlocks {
             size = 5;
             phaseRadiusBoost = 120f;
             radius = 240;
-            shieldHealth = 2450f;
+            shieldHealth = 24500f;
             cooldownNormal = 5.8f;
             sides = 12;
             cooldownLiquid = 6.0f;
             cooldownBrokenBase = 3.5f;
-            phaseShieldBoost = 1500;
+            phaseShieldBoost = 15000;
             coolantConsumption = 60;
             itemConsumer = consumeItem(Items.phaseFabric).boost();
             consumePower(25f);
@@ -465,19 +465,6 @@ public class DefenseBlocks {
             size = 3;
             effect = AquaStatuses.diminished;
             consumePower(7);
-        }};
-        RecoveryProjector = new StatusProjector("recovery-projector"){{
-            requirements(Category.effect, ItemStack.with(ferricMatter, 250, silicon, 300, concrete , 200));
-            size = 2;
-            effect =  AquaStatuses.recovery;
-            reload = 240;
-            applyEnemy = false;
-            applyEffect = AquaFx.recovery;
-            shootEffect = AquaFx.recoveryRing;
-            statusTime = 120;
-            range = 120;
-            consumeLiquid(ammonia, 1);
-            consumePower(2);
         }};
         thoriumCube = new RadioactiveBlock("thorium-cube"){{
             requirements(Category.defense, ItemStack.with(thorium, 60));

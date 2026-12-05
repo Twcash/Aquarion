@@ -40,6 +40,10 @@ public class EnvironmentBlocks {
             glassFloor, metalBankFloor, damagedPlates1, damagedPlates2, damagedPlates3, damagedPlated4, plates1, metalPlates, plates2,plates3,plates4, metalGrating,crux1,crux2,crux3,crux4,crux5,crux6,crux7,cruxVent, cruxLight;
     //metal walls
     public static Block metalWall3, metalWall4, metalWall5, metalWall6, metalWall7, metalWall1, metalWalltwo;
+    //malis floors
+    public static Block templeFloorOne, templeFloorTwo, templeFloorThree, templeFloorFour, tileableTempleFloorOne, tileableTempleFloorTwo;
+    //malis walls
+    public static Block tileableTempleWallOne, tileableTempleWallTwo;
     //defunct stuff
     public static Block scrapWall, crasindFloor, loam, siltyLoam, sandyClayLoam, loamySand, clayLoam, silt, sandyLoam, sandyClay, siltyClayLoam, siltyClay,
             CrasseCoral;
@@ -717,6 +721,30 @@ public class EnvironmentBlocks {
         }};
         metalWall7 = new StaticTree("metal-wall7"){{
             variants = 0;
+        }};
+        templeFloorOne = new Floor("temple-floor-one"){{
+            variants = 0;
+        }};
+        templeFloorTwo = new Floor("temple-floor-two"){{
+            variants = 0;
+        }};
+        templeFloorThree = new Floor("temple-floor-three"){{
+            variants = 0;
+        }};
+        templeFloorFour = new Floor("temple-floor-four"){{
+            variants = 0;
+        }};
+        tileableTempleFloorOne = new Floor("temple-floor-one-tiled"){{
+            autotile = true;
+        }};
+        tileableTempleFloorTwo = new Floor("temple-floor-two-tiled"){{
+            autotile = true;
+        }};
+        tileableTempleWallOne = new StaticWall("temple-wall-one-tiled"){{
+                autotile = true;
+        }};
+        tileableTempleWallTwo = new StaticWall("temple-wall-two-tiled"){{
+            autotile = true;
         }};
         scorche = new OverlayFloor("scorche"){{
             variants = 4;

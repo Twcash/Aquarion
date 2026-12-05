@@ -1661,6 +1661,7 @@ public class AquaBullets {
                 }};
             }},
             javelinMetaglass = new BasicBulletType() {{
+                collidesGround = false;
                 sprite = "aquarion-long-bullet-back";
                 backSprite = "aquarion-long-bullet-back";
                 trailColor = metaglass.color;
@@ -1688,6 +1689,7 @@ public class AquaBullets {
                 }};
             }},
             javelinGraphite = new BasicBulletType() {{
+                collidesGround = false;
                 sprite = "aquarion-long-bullet-back";
                 backSprite = "aquarion-long-bullet-back";
                 trailColor = graphite.color;
@@ -1707,6 +1709,7 @@ public class AquaBullets {
                 statusDuration = 90f;
             }},
             javelinTungsten = new BasicBulletType() {{
+                collidesGround = false;
                 sprite = "aquarion-long-bullet-back";
                 backSprite = "aquarion-long-bullet-back";
                 trailColor = tungsten.color;
@@ -1724,6 +1727,7 @@ public class AquaBullets {
                 pierceCap = 2;
             }},
             javelinPolymer = new BasicBulletType() {{
+                collidesGround = false;
                 sprite = "aquarion-long-bullet-back";
                 backSprite = "aquarion-long-bullet-back";
                 trailColor = polymer.color;
