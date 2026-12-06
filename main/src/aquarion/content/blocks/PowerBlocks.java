@@ -526,7 +526,7 @@ public class PowerBlocks {
             regionRotated1 = 1;
             schematicPriority = 9;
             destroyEffect = new MultiEffect(Fx.dynamicExplosion, AquaFx.factoryDestroy);
-            drawer = new DrawMulti(new DrawDefault(), new DrawSideRegion());
+            drawer = new DrawMulti(new DrawDefault(), new DrawSideRegionNew());
         }};
         transformer = new PowerOutlet("transformer") {{
             requirements(Category.power, with(steel, 10, copper, 60, metaglass, 10));
