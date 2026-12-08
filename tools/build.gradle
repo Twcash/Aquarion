@@ -142,6 +142,42 @@ tasks.register('updateBundles') {
         OrderedMap<String, String> base = new OrderedMap<>()
         PropertiesUtils.load(base, Fi.get(baseFile.path).reader())
 
+        // Previous version of the bundles, taken from git, used to detect changed English lines.
+        // CI passes -PbundleBaseRef=<commit before push>; locally it defaults to HEAD (uncommitted changes).
+        String baseRef = project.hasProperty("bundleBaseRef") ? project.property("bundleBaseRef").toString().trim() : "HEAD"
+        if (baseRef.isEmpty() || baseRef.matches("0+")) baseRef = null
+
+        def gitShow = { String relPath ->
+            if (baseRef == null) return null
+            try {
+                def proc = ["git", "show", baseRef + ":" + relPath].execute(null, rootProject.projectDir)
+                def out = new ByteArrayOutputStream()
+                proc.consumeProcessOutput(out, new ByteArrayOutputStream())
+                if (proc.waitFor() != 0) return null
+                OrderedMap<String, String> map = new OrderedMap<>()
+                PropertiesUtils.load(map, new StringReader(out.toString("UTF-8")))
+                return map
+            } catch (Exception e) {
+                logger.warn("updateBundles: cannot read " + relPath + " at " + baseRef + ": " + e.message)
+                return null
+            }
+        }
+
+        OrderedMap<String, String> oldBase = gitShow("main/assets/bundles/bundle.properties")
+        if (oldBase == null) logger.lifecycle("updateBundles: no previous bundle.properties, changed-line detection disabled")
+
+        // keys whose English text changed
+        ObjectMap<String, String> changedKeys = new ObjectMap<>()
+        if (oldBase != null) {
+            for (String key : base.orderedKeys()) {
+                String before = oldBase.get(key)
+                if (before != null && before != base.get(key)) changedKeys.put(key, before)
+            }
+            if (!changedKeys.isEmpty()) logger.lifecycle("updateBundles: changed keys: " + changedKeys.keys().toSeq().toString(", "))
+        }
+
+        String oldMarker = "# OLD: "
+
         // comments + blank lines
         IntMap<String> commentAndBlankLines = new IntMap<>()
         var lines = Fi.get(baseFile.path).reader().readLines()
@@ -168,6 +204,33 @@ tasks.register('updateBundles') {
             Seq<String> removals = new Seq<>()
 
             PropertiesUtils.load(other, child.reader())
+
+            // "# OLD: key = value" comments kept from previous runs
+            ObjectMap<String, Seq<String>> oldComments = new ObjectMap<>()
+            for (String line : child.reader().readLines()) {
+                if (!line.startsWith(oldMarker)) continue
+                int eq = line.indexOf('=', oldMarker.length())
+                if (eq < 0) continue
+                String key = line.substring(oldMarker.length(), eq).trim()
+                if (!oldComments.containsKey(key)) oldComments.put(key, new Seq<>())
+                if (!oldComments.get(key).contains(line)) oldComments.get(key).add(line)
+            }
+
+            // English line changed -> put new English text, keep old translation commented out
+            OrderedMap<String, String> oldOther = changedKeys.isEmpty() ? null : gitShow("main/assets/bundles/" + child.name())
+            for (var entry : changedKeys) {
+                String key = entry.key
+                String current = other.get(key)
+                if (current == null || current.trim().isEmpty() || current == base.get(key)) continue
+                // translator already edited this line in the same push - leave it alone
+                if (oldOther != null && oldOther.get(key) != null && oldOther.get(key) != current) continue
+                if (current != entry.value) {
+                    String commented = oldMarker + (key + " = " + uniEscape(current)).replace("\n", "\\n")
+                    if (!oldComments.containsKey(key)) oldComments.put(key, new Seq<>())
+                    if (!oldComments.get(key).contains(commented)) oldComments.get(key).add(commented)
+                }
+                other.put(key, base.get(key))
+            }
 
             // remove unused
             for (String key : other.orderedKeys()) {
@@ -206,6 +269,11 @@ tasks.register('updateBundles') {
                 }
 
                 if (other.get(key) == null) continue
+
+                // keep the old translation comment until the line gets translated again
+                if (oldComments.containsKey(key) && other.get(key) == base.get(key)) {
+                    for (String c : oldComments.get(key)) result.append(c).append("\n")
+                }
 
                 result.append(processor.get(key, other.get(key)))
                 other.remove(key)
