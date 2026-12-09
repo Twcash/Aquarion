@@ -230,7 +230,7 @@ public class AssembleUnitBlock extends Block {
         public Seq<StatusEffect> effects = new Seq<>();
         @Override
         public void draw() {
-                reqs.forEach((requirement) ->{
+                for(var requirement : reqs){
                     Draw.z(Renderer.Layer.heat);
 
                     Tmp.v1.set(requirement.key[0]*8,requirement.key[1]*8);
@@ -239,20 +239,7 @@ public class AssembleUnitBlock extends Block {
                     Draw.alpha(0.5f);
                     Draw.rect(requirement.value.region,x+ Tmp.v1.x, y+Tmp.v1.y, 0);
                     Draw.reset();
-                    /*
-                    ________
-                    ||||||||
-                    ||||||||
-                    ||||||||
-                    ||||||||
-                    ||||||||
-                    ||||||||
-                    ||||||||
-                    ||||||||
-                    ||||||||
-                    |||||||| It's a skyscraper
-                     */
-                });
+                }
             Draw.z(Layer.groundUnit);
             Draw.rect(region, x, y, rotdeg()-90);
             Draw.rect(inactiveRegion, x,y, 0);
@@ -347,7 +334,7 @@ public class AssembleUnitBlock extends Block {
 
         @Override
         public void updateTile(){
-            reqs.forEach((requirement) ->{
+            for(var requirement : reqs){
                 Tmp.v1.set(requirement.key[0],requirement.key[1]);
                 Tmp.v1.rotate(rotation*90-90);
                 Tile tile = world.tiles.getc(Mathf.round(this.tileX()+Tmp.v1.x), Mathf.round(this.tileY()+Tmp.v1.y));
@@ -356,7 +343,7 @@ public class AssembleUnitBlock extends Block {
                         efficiency *= 0;
                     }
                 }
-            });
+            }
             if(efficiency > 0 && !(this.team.data().countType(unit) >= Units.getCap(this.team))) {
                 progress += edelta() * Vars.state.rules.unitBuildSpeed(team) * efficiency;
                 totProgress = progress/time;
@@ -381,14 +368,14 @@ public class AssembleUnitBlock extends Block {
                         b.apply(effect);
                     }
                     b.add();
-                    reqs.forEach((requirement) ->{
+                    for(var requirement : reqs){
                         Tmp.v1.set(requirement.key[0],requirement.key[1]);
                         Tmp.v1.rotate(rotation*90-90);
                         Tile tile = world.tiles.getc(Mathf.round(this.tileX()+Tmp.v1.x), Mathf.round(this.tileY()+Tmp.v1.y));
                         if(tile != null && tile.build != null){
                             tile.build.kill();
                         }
-                    });
+                    }
                     kill();
                 }
 
