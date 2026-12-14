@@ -2108,7 +2108,7 @@ public class AquaUnitTypes {
 
             weapons.add(new Weapon("aquarion-small-missiles") {{
                 rotate = true;
-                x = 9;
+                x = 12;
                 y = -2;
                 reload = 45;
                 shootSound = Sounds.shootMissile;
