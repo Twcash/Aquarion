@@ -1,10 +1,12 @@
 package aquarion.world.blocks.defense;
 
+import aquarion.annotations.Annotations.Load;
 import aquarion.ui.ModSettings;
 import aquarion.world.Uti.AquaStatUnits;
 import arc.graphics.Color;
 import arc.graphics.g2d.Draw;
 import arc.graphics.g2d.Lines;
+import arc.graphics.g2d.TextureRegion;
 import arc.math.Mathf;
 import arc.struct.EnumSet;
 import arc.util.Time;
@@ -44,7 +46,7 @@ public class RegenPylon extends MendProjector {
     public float healAmount;
     public float phaseBoost;
     public float phaseRangeBoost;
-
+    public @Load("@-evil")TextureRegion evilRegion;
     public float lightningDamage = 8f;
     public float lightningReload = 60f;
     public int lightnings = 2;
@@ -125,6 +127,7 @@ public class RegenPylon extends MendProjector {
         public float phaseHeat;
         public float smoothEfficiency;
         private boolean enemyClose;
+        public float evilHeat = 0;
         private boolean warningEnemyClose;
         private Unit trainHolder;
         int zapTimer = timers++;
@@ -151,7 +154,9 @@ public class RegenPylon extends MendProjector {
         public void updateTile(){
             boolean suppressed = checkSuppression();
             updateEnemyState();
-
+            if(enemyClose){
+                evilHeat = Mathf.approachDelta(evilHeat, 1, 0.03f);
+            } else evilHeat = Mathf.approachDelta(evilHeat, 0, 0.03f);
             boolean canHeal = !suppressed && !enemyClose;
 
             this.smoothEfficiency = Mathf.lerpDelta(smoothEfficiency, this.efficiency, 0.08f);
@@ -237,6 +242,8 @@ public class RegenPylon extends MendProjector {
             float warningRange = range * 1.15f * 2f;
             Units.nearbyEnemies(team, x, y, range * 1.8f * 2f, u -> {
                 if(u.dead) return;
+                if(u.within(x,y,range*2)) enemyClose = true;
+                if(!u.isEnemy())  return;
                 enemyClose = true;
                 if(u.within(x, y, warningRange)) warningEnemyClose = true;
             });
@@ -263,6 +270,10 @@ public class RegenPylon extends MendProjector {
         public void draw() {
             super.draw();
             float f = 1.0F - Time.time / 100.0F % 1.0F;
+            if(evilHeat > 0) {
+                Draw.alpha(evilHeat);
+                Draw.rect(evilRegion,x,y,0);
+            }
             Draw.color(warningEnemyClose ? Pal.health : RegenPylon.this.baseColor);
             Draw.alpha(this.heat * Mathf.absin(Time.time, 7.957747F, 1.0F) * 0.5F);
             Draw.rect(RegenPylon.this.topRegion, this.x, this.y);
