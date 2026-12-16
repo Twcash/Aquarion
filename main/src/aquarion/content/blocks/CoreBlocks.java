@@ -50,7 +50,7 @@ import static mindustry.type.ItemStack.with;
 
 
 public class CoreBlocks {
-    public static Block bomb, toggler, splitter, channel, storageReader, merger, buzzSaw, coreReception, infomatic, mendPyre, mendSubstation, mendPylon, cache, coreCuesta, overClockProjector,
+    public static Block bomb, pallet, toggler, splitter, channel, storageReader, merger, buzzSaw, coreReception, infomatic, mendPyre, mendSubstation, mendPylon, cache, coreCuesta, overClockProjector,
             coreEscarpment, laboratory, petal, reconstruct, specializationCatalyst,  corePike, buildCairn, constructionTower, crate, deflectorWell,blister, liquidSlurper, neoplasiaMass, OreSlurper, oreSlurperer, oresplurpererer, callus, thicBlob, enzyme, heart, vein, tree, tentaclePit, largeTentaclePit, neoplasmBlobber, largeBlobber, researchVoider;
 
     public static <T extends UnlockableContent> void overwrite(UnlockableContent target, Cons<T> setter) {
@@ -105,6 +105,19 @@ public class CoreBlocks {
             bannedFloor  = EnvironmentBlocks.rubble.asFloor();
             targetFloor = EnvironmentBlocks.rubble.asFloor();
         }};
+        pallet = new TrackedStorageBlock("pallet") {{
+            requirements(Category.effect, with(silicon, 60, copper, 60));
+            itemCapacity = 35;
+            coreMerge = true;
+            squareSprite = false;
+            destroyEffect = new MultiEffect(Fx.dynamicExplosion, AquaFx.factoryDestroy);
+            size = 1;
+            researchCostMultiplier = 0.02f;
+            envEnabled |= Env.terrestrial | Env.underwater;
+            envDisabled = Env.none;
+            //drawer = new DrawMulti(new DrawBetterRegion("-shadow"){{layer = shadow;drawIcon = false;}}, new DrawDefault());
+        }};
+
         cache = new TrackedStorageBlock("cache") {{
             requirements(Category.effect, with(aluminum, 160, silicon, 150, ferricMatter, 300));
             itemCapacity = 900;

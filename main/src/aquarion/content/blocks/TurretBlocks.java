@@ -894,7 +894,7 @@ public class TurretBlocks {
             consumeLiquid(water, 15f / 60f);
             consumePower(2);
         }};
-        douse = new LiquidTurret("douse") {{
+        douse = new AquaLiquidTurretTemplate("douse") {{
             requirements(Category.turret, with(metaglass, 90, nickel, 60, copper, 20, graphite, 25));
             size = 2;
             liquidCapacity = 90;

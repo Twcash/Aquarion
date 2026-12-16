@@ -280,8 +280,10 @@ public class TantrosTechTree {
                 node(sealedRouter, () -> {
                     node(sealedUnloader, () -> {
                         node(cremator, () -> {});
-                        node(crate, () -> {
-                            node(cache, () -> {});
+                        node(pallet,()->{
+                            node(crate, () -> {
+                                node(cache, () -> {});
+                            });
                         });
                     });
                     node(sealedDistributor, () -> {

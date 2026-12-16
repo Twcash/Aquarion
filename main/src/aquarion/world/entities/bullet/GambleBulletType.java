@@ -57,23 +57,6 @@ public class GambleBulletType extends BasicBulletType {
         return max;
     }
 
-    private BulletType pickBullet(int seed) {
-        if (bullets.length == 0) return this; // fallback
-
-        float total = 0f;
-        for (float f : bias) total += f;
-        //deterministic pick so server and clients choose the same bullet
-        float rand = Mathf.randomSeed(seed, 0f, total);
-
-        float cumulative = 0f;
-        for (int i = 0; i < bullets.length; i++) {
-            cumulative += bias[i];
-            if (rand <= cumulative) {
-                return bullets[i];
-            }
-        }
-        return bullets[bullets.length - 1];//Should not ever happen.
-    }
 
     @Override
     public @Nullable Bullet create(
@@ -82,8 +65,17 @@ public class GambleBulletType extends BasicBulletType {
     ) {
         angle += angleOffset;
         Bullet last = null;
+        BulletType chosen = null;
+        for(int i = 0; i < bullets.length; i++) {
+            if(Mathf.chance(bias[i])){
+                chosen = bullets[i];
+                break;
+            }
+            if(i == bullets.length - 1){
+                chosen = bullets[i];
+            }
+        }
 
-        BulletType chosen = pickBullet((int)(x * 13f + y * 29f + angle * 7f + damage * 3f));
         speed = chosen.speed;//Surely there will be no repercussions for this.
 
         last = chosen.create(owner, shooter, team, x, y, angle, damage, velocityScl, lifetimeScl, data, mover, aimX, aimY, target);

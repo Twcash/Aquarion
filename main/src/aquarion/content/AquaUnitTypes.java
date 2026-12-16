@@ -44,7 +44,6 @@ import mindustry.entities.abilities.ShieldArcAbility;
 import mindustry.entities.bullet.*;
 import mindustry.entities.effect.ExplosionEffect;
 import mindustry.entities.effect.MultiEffect;
-import mindustry.entities.effect.SeqEffect;
 import mindustry.entities.part.HoverPart;
 import mindustry.entities.part.RegionPart;
 import mindustry.entities.pattern.ShootAlternate;
@@ -3458,7 +3457,6 @@ public class AquaUnitTypes {
             health = 700;
             armor = 5f;
             drawCell = false;
-            deathExplosionEffect = new SeqEffect(AquaFx.ltruckDeath);
             //https://twcash.github.io/Tread-Slicer/
             treadRects = new Rect[]{
                     new Rect(14f, -30f, 18, 18),
@@ -3507,7 +3505,6 @@ public class AquaUnitTypes {
             health = 1200;
             armor = 8f;
             drawCell = false;
-            deathExplosionEffect = new SeqEffect(AquaFx.mtruckDeath);
             //https://twcash.github.io/Tread-Slicer/
             treadRects = new Rect[]{
                     new Rect(26f, -59.5f, 22, 36),
@@ -3530,13 +3527,13 @@ public class AquaUnitTypes {
                 shootSound = Sounds.shootTank;
                 parts.addAll(new RegionPart("-barrel") {{
                     under = true;
-                    recoilIndex = 0;
+                    recoilIndex = 1;
                     moveY = -4;
                     heatProgress = PartProgress.recoil;
                     progress = PartProgress.recoil.curve(Interp.pow2In);
                 }}, new RegionPart("-barrel2") {{
                     under = true;
-                    recoilIndex = 1;
+                    recoilIndex = 0;
                     moveY = -4;
                     heatProgress = PartProgress.recoil;
                     progress = PartProgress.recoil.curve(Interp.pow2In);

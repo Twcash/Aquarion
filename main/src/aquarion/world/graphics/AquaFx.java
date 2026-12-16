@@ -1437,7 +1437,7 @@ public class AquaFx {
                     for(int i = 0; i < pieces; i++){
                         TextureRegion region = Core.atlas.find("aquarion-factory-debris" + Mathf.random(1, 12));
                         float dimension = Math.max(region.width, region.height) * region.scl();
-                        float scale = 14f * Mathf.random(0.65f, 1.15f) / Math.max(dimension, 1f);
+                        float scale = 8f * Mathf.random(0.65f, 1.15f) / Math.max(dimension, 1f);
                         scatterWeaponDebris(region, x, y, Mathf.random(360f), scale, scale, size * 16f);
                     }
                 }
@@ -1607,12 +1607,6 @@ public class AquaFx {
                 );
 
             }).layer(Layer.bullet),
-            liquidSpill = new Effect(20f, e -> {
-                color(e.color);
-                randLenVectors(e.id, 4, 1.5f + e.finpow() * 5f, (x, y) -> {
-                    Fill.circle(e.x + x, e.y + y, 0.8f + e.fin() * 5f);
-                });
-            }),
             bloodPool = new Effect(12 * 60, e -> {
                 color(Color.valueOf("a3e765"), Interp.pow10Out.apply(e.fin()));
                 alpha(e.fout(0.2f));
@@ -1634,24 +1628,6 @@ public class AquaFx {
                     Fill.circle(e.x + x, e.y + y, 7 * e.fin());
                 });
             }).layer(Layer.groundUnit - 2f),
-            infantryDeath = new Effect(20 * 60f, e -> {
-                TextureRegion reg = Core.atlas.find("aquarion-infantry-corpse");
-                float fadeStart = 0.8f; // 80% of lifetime passed before fade begins
-                float alpha;
-
-                if (e.fin() < fadeStart) {
-                    alpha = 1f;
-                } else {
-                    alpha = 1f - (e.fin() - fadeStart) / (1f - fadeStart);
-                }
-                rand.setSeed(e.id);
-                color(e.color, Interp.pow10Out.apply(e.fin()));
-                Draw.alpha(alpha);
-                Draw.xscl = (Mathf.randomSeed(e.id, (int)(0), (int)(0)) == 1) ? 1 : -1;
-                Draw.rect(reg, e.x, e.y, e.rotation+180+Interp.pow5In.apply(e.fin())*rand.random(-180, 180));
-                Draw.alpha(1f);
-                Draw.reset();
-            }).layer(Layer.groundUnit - 1f),
             diminished = new Effect(40f, e -> {
                 color(Color.white, Pal.sap, Interp.pow2In.apply(e.fin()));
 
@@ -1666,44 +1642,6 @@ public class AquaFx {
                     Fill.square(e.x + x, e.y + y, e.fout() * 1.3f);
                 });
             }),
-    concDeath = new Effect(20 * 60f, e -> {
-        TextureRegion reg = Core.atlas.find("aquarion-concussor-corpse");
-        float fadeStart = 0.8f;
-        float alpha;
-
-        if (e.fin() < fadeStart) {
-            alpha = 1f;
-        } else {
-            alpha = 1f - (e.fin() - fadeStart) / (1f - fadeStart);
-        }
-
-        color(e.color, Interp.pow10Out.apply(e.fin()));
-        Draw.alpha(alpha);
-        rand.setSeed(e.id);
-        Draw.xscl = (Mathf.randomSeed(e.id, (int)(0), (int)(0)) == 1) ? 1 : -1;
-        Draw.rect(reg, e.x, e.y, e.rotation+180+Interp.pow5In.apply(e.fin())*rand.random(-180, 180));
-        Draw.alpha(1f);
-        Draw.reset();
-    }).layer(Layer.groundUnit - 1f),
-            breakDeath = new Effect(20 * 60f, e -> {
-                TextureRegion reg = Core.atlas.find("aquarion-breaker-corpse");
-                float fadeStart = 0.8f;
-                float alpha;
-
-                if (e.fin() < fadeStart) {
-                    alpha = 1f;
-                } else {
-                    alpha = 1f - (e.fin() - fadeStart) / (1f - fadeStart);
-                }
-
-                color(e.color, Interp.pow10Out.apply(e.fin()));
-                Draw.alpha(alpha);
-                rand.setSeed(e.id);
-                Draw.xscl = (Mathf.randomSeed(e.id, (int)(0), (int)(0)) == 1) ? 1 : -1;
-                Draw.rect(reg, e.x, e.y, e.rotation+180+Interp.pow5In.apply(e.fin())*rand.random(-180, 180));
-                Draw.alpha(1f);
-                Draw.reset();
-            }).layer(Layer.groundUnit - 1f),
             droppod = new Effect(  240f, e -> {
                 TextureRegion reg = Core.atlas.find("aquarion-drop-pod-vanguard");
                 float fadeStart = 0.8f;
@@ -1726,48 +1664,6 @@ public class AquaFx {
                 blend();
                 Draw.reset();
             }).layer(Layer.legUnit + 0.1f),
-            ltruckDeath = new Effect(  120f, e -> {
-                TextureRegion reg = Core.atlas.find("aquarion-gerb-ltruck-corpse");
-                float fadeStart = 0.8f;
-                float alpha;
-
-                if (e.fin() < fadeStart) {
-                    alpha = 1f;
-                } else {
-                    alpha = 1f - (e.fin() - fadeStart) / (1f - fadeStart);
-                }
-
-                color(e.color, Interp.pow10Out.apply(e.fin()));
-                rand.setSeed(e.id);
-                Draw.xscl = (Mathf.randomSeed(e.id, (int)(0), (int)(0)) == 1) ? 1 : -1;
-                Draw.rect(reg, e.x, e.y, e.rotation+180);
-                color(e.color, Interp.pow10Out.apply(e.fin()));
-                Draw.alpha(-alpha);
-                color(e.color, Color.valueOf("f9ffe7"), Interp.pow10In.apply(e.fin()));
-                Draw.rect(reg, e.x, e.y, e.rotation+180);
-                Draw.reset();
-            }).layer(Layer.scorch - 0.1f),
-            mtruckDeath = new Effect(  120f, e -> {
-                TextureRegion reg = Core.atlas.find("aquarion-medium-truck-corpse");
-                float fadeStart = 0.8f;
-                float alpha;
-
-                if (e.fin() < fadeStart) {
-                    alpha = 1f;
-                } else {
-                    alpha = 1f - (e.fin() - fadeStart) / (1f - fadeStart);
-                }
-
-                color(e.color, Interp.pow10Out.apply(e.fin()));
-                rand.setSeed(e.id);
-                Draw.xscl = (Mathf.randomSeed(e.id, (int)(0), (int)(0)) == 1) ? 1 : -1;
-                Draw.rect(reg, e.x, e.y, e.rotation+180);
-                color(e.color, Interp.pow10Out.apply(e.fin()));
-                Draw.alpha(-alpha);
-                color(e.color, Color.valueOf("f9ffe7"), Interp.pow10In.apply(e.fin()));
-                Draw.rect(reg, e.x, e.y, e.rotation+180);
-                Draw.reset();
-            }).layer(Layer.scorch - 0.1f),
             shootSmokeMissile1 = new Effect(130f, 300f, e -> {
                 color(Pal.redLight);
                 alpha(0.5f);
