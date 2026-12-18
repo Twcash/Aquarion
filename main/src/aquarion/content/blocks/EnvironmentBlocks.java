@@ -438,7 +438,7 @@ public class EnvironmentBlocks {
             attributes.set(metamorphic, 0.7f);
         }};
         basaltHolePlates = new AquaTiledFloor("basalt-hole-plates") {{
-            tilingVariants = 2;
+            tilingVariants = 7;
             tilingSize = 4;
             attributes.set(metamorphic, 0.7f);
         }};
