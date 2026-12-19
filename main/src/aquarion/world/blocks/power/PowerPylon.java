@@ -10,18 +10,18 @@ import arc.graphics.g2d.TextureRegion;
 import arc.math.Angles;
 import arc.math.Mathf;
 import arc.math.geom.Point2;
+import arc.math.geom.Vec2;
 import arc.struct.IntSeq;
 import arc.struct.ObjectSet;
-import arc.struct.Seq;
 import arc.util.Eachable;
 import arc.util.Time;
+import arc.util.Tmp;
 import mindustry.entities.units.BuildPlan;
 import mindustry.game.Team;
 import mindustry.gen.Building;
 import mindustry.graphics.Drawf;
 import mindustry.graphics.Layer;
 import mindustry.graphics.Pal;
-import mindustry.input.Placement;
 import mindustry.ui.Bar;
 import mindustry.world.Tile;
 import mindustry.world.blocks.power.Battery;
@@ -35,16 +35,18 @@ import static mindustry.Vars.*;
 import static mindustry.core.Renderer.laserOpacity;
 
 public class PowerPylon extends PowerNode {
+
     public static BuildPlan otherReq;
     public int returnInt = 0;
     public static ObjectSet<PowerGraph> graphs = new ObjectSet<>();
-    public float maxRange;
     public TextureRegion cable;
     public TextureRegion cableEnd;
     public TextureRegion glow;
     public TextureRegion glowBase;
-    public int maxNodes = 3;
-    public boolean autolink = true, sameBlockConnection = false;
+    /** How far the beam is placed within other blocks. 0 is the block's edge, size/2 is the block's center.*/
+    public float beamPenetrationOut = 1.5f;
+    /** How far the beam is placed within this block. 0 is the edge, size/2 is the center. When connecting to other pylons, their copy of this value is used instead of beamPenetrationOut*/
+    public float beamPenetrationIn = 1.5f;
     public float thickness = 5.5f;
     @Override
     public void load(){
@@ -69,10 +71,6 @@ public class PowerPylon extends PowerNode {
                 () -> (float)entity.power.links.size / (float)maxNodes
         ));
     }
-    @Override
-    public void changePlacementPath(Seq<Point2> points, int rotation){
-        Placement.calculateNodes(points, this, rotation, (point, other) -> overlaps(world.tile(point.x, point.y), world.tile(other.x, other.y)));
-    }
     public PowerPylon(String name){
         super(name);
         configurable = false;
@@ -89,6 +87,9 @@ public class PowerPylon extends PowerNode {
         destructible = true;
         update = true;
         noUpdateDisabled = true;
+        //power nodes should not reach out
+        connectedPower = false;
+
         config(Integer.class, (entity, value) -> {
             PowerModule power = entity.power;
             Building other = world.build(value);
@@ -133,7 +134,7 @@ public class PowerPylon extends PowerNode {
         if(tile == null || !autolink) return;
         Lines.stroke(thickness);
         Draw.color(Pal.placing);
-        Drawf.circles(x * tilesize + offset, y * tilesize + offset, maxRange * tilesize);
+        Drawf.circles(x * tilesize + offset, y * tilesize + offset, laserRange * tilesize);
 
         getPotentialLinks(tile, player.team(), other -> {
             drawLaser(x * tilesize + offset, y * tilesize + offset, other.x, other.y, size, other.block.size);
@@ -158,9 +159,9 @@ public class PowerPylon extends PowerNode {
     protected void getPotentialLinks(Tile tile, Team team, Cons<Building> others){
         if(!autolink) return;
 
-        Boolf<Building> valid = other -> other != null && other.tile != tile && other.block.connectedPower && other.power != null &&
+        Boolf<Building> valid = other -> other != null && other.tile != tile && (other.block.connectedPower || other.block instanceof PowerPylon) && other.power != null &&
                 isAllowedLinkTarget(other) &&
-                overlaps(tile.x * tilesize + offset, tile.y * tilesize + offset, other.tile, maxRange * tilesize) && other.team == team &&
+                overlaps(tile.x * tilesize + offset, tile.y * tilesize + offset, other.tile, laserRange * tilesize) && other.team == team &&
                 !graphs.contains(other.power.graph) &&
                 !(other instanceof PowerPylonBuild obuild && obuild.power.links.size >= ((PowerPylon)obuild.block).maxNodes);
 
@@ -171,7 +172,7 @@ public class PowerPylon extends PowerNode {
             graphs.add(tile.build.power.graph);
         }
 
-        var worldRange = maxRange * tilesize;
+        var worldRange = laserRange * tilesize;
         var tree = team.data().buildingTree;
         if(tree != null){
             tree.intersect(tile.worldx() - worldRange, tile.worldy() - worldRange, worldRange * 2, worldRange * 2, build -> {
@@ -217,18 +218,14 @@ public class PowerPylon extends PowerNode {
             Draw.color();
         }
     }
-    @Override
-    public boolean linkValid(Building tile, Building link){
-        return linkValid(tile, link, true);
-    }
+
     @Override
     public boolean linkValid(Building tile, Building link, boolean checkMaxNodes){
-        if(tile == link || link == null || !link.block.hasPower || !link.block.connectedPower || tile.team != link.team || (sameBlockConnection && tile.block != link.block && !isAllowedLinkTarget(link))) return false;
+        if(tile == link || link == null || !link.block.hasPower || !(link.block.connectedPower || link.block instanceof PowerPylon) || tile.team != link.team || (sameBlockConnection && tile.block != link.block)) return false;
 
-        if(overlaps(tile, link, maxRange
-                * tilesize) || (link.block instanceof PowerPylon node && overlaps(link, tile, node.maxRange * tilesize))){
-            if(checkMaxNodes && link.block instanceof PowerPylon node){
-                return link.power.links.size < node.maxNodes || link.power.links.contains(tile.pos()) && isAllowedLinkTarget(link);
+        if(overlaps(tile, link, laserRange * tilesize) || (link.block instanceof PowerNode node && overlaps(link, tile, node.laserRange * tilesize))){
+            if(checkMaxNodes && link.block instanceof PowerNode node){
+                return link.power.links.size < node.maxNodes || link.power.links.contains(tile.pos());
             }
             return isAllowedLinkTarget(link);
         }
@@ -255,36 +252,11 @@ public class PowerPylon extends PowerNode {
             power.links.clear();
             updatePowerGraph();
         }
-        @Override
-        public boolean onConfigureBuildTapped(Building other){
-//            if(linkValid(this, other)){
-//                configure(other.pos());
-//                return false;
-//            }
-//
-//            if(this == other){ //double tapped
-//                if(other.power.links.size == 0){ //find links
-//                    Seq<Point2> points = new Seq<>();
-//                    getPotentialLinks(tile, team, link -> {
-//                        if(points.size < maxNodes){
-//                            if(isAllowedLinkTarget(link))points.add(new Point2(link.tileX() - tile.x, link.tileY() - tile.y));
-//
-//                        }
-//                    });
-//                    configure(points.toArray(Point2.class));
-//                }else{ //clear links
-//                    configure(new Point2[0]);
-//                }
-//                deselect();
-//                return false;
-//            }
-//
-//            return true;
-            return false;
-        }
+
         @Override
         public void drawSelect(){
         }
+
         @Override
         public void draw(){
             super.draw();
@@ -304,33 +276,30 @@ public class PowerPylon extends PowerNode {
 
                 if(!linkValid(this, link)) continue;
 
-                if(link.block instanceof PowerPylon && link.id >= id) continue;
+                if(link.block instanceof PowerNode node && node.linkValid(link, this) && link.id >= id) continue;
+                float startOffset = this.block.size * tilesize / 2f - beamPenetrationIn;
+                float endOffset = link.block.size * tilesize / 2f - ((link.block instanceof PowerPylon pylon)? pylon.beamPenetrationIn : beamPenetrationOut);
 
-                float angle1 = Angles.angle(x, y, link.x, link.y),
-                        vx = Mathf.cosDeg(angle1), vy = Mathf.sinDeg(angle1),
-                        len1 = this.block.size * tilesize / 2f - 1.5f, len2 = link.block.size * tilesize / 2f - 1.5f;
-                Lines.stroke(thickness);
-                boolean reverse = x > link.x;
-                if(reverse)Draw.xscl = -1;
+                Vec2 dir = Tmp.v1.set(link.x, link.y).sub(x,y).nor();
+                Vec2 revDir = Tmp.v4.set(dir).scl(-1);
+
+                Vec2 beamStart = Tmp.v2.set(dir).scl(startOffset).add(x,y);
+                Vec2 beamEnd = Tmp.v3.set(revDir).scl(endOffset).add(link.x, link.y);
 
                 Lines.stroke(thickness);
-                Lines.line(cable, x + vx*len1, y + vy*len1, link.x - vx*len2, link.y - vy*len2, false);
-                Draw.rect(cableEnd, x + vx*len1, y + vy*len1, angle1);
-                Draw.xscl = -1f;
-                Draw.rect(cableEnd, link.x - vx*len2, link.y - vy*len2, angle1);
-                Draw.xscl = Draw.yscl = 1f;
+
+                Lines.stroke(thickness);
+                Lines.line(cable, beamStart.x, beamStart.y, beamEnd.x, beamEnd.y, false);
+                Draw.rect(cableEnd, beamStart.x, beamStart.y, dir.angle());
+                Draw.rect(cableEnd, beamEnd.x, beamEnd.y, revDir.angle());
                 Draw.color(Color.red);
                 Draw.alpha(Mathf.absin(Time.time, 4, 1) * this.power.graph.getSatisfaction()*0.25f);
-                Lines.line(glow, x + vx*len1, y + vy*len1, link.x - vx*len2, link.y - vy*len2, false);
+                Lines.line(glow, beamStart.x, beamStart.y, beamEnd.x, beamEnd.y, false);
                 Draw.reset();
                 Draw.blend();
             }
 
             Draw.reset();
-        }
-
-        protected boolean linked(Building other){
-            return power.links.contains(other.pos());
         }
 
         @Override
@@ -341,27 +310,26 @@ public class PowerPylon extends PowerNode {
             }
             return out;
         }
+
         @Override
         public void updateTile(){
-            //auto-linking is server-authoritative; running it on clients would send a
-            //configure packet per candidate per tick and trip the server's packet-spam kick
-            if(net.client()) return;
-
-            //only rescan after the world changed, never every tick
-            if(lastChange == world.tileChanges) return;
-            lastChange = world.tileChanges;
-
             super.updateTile();
 
-            if(this.power.links.size >= maxNodes) return;
+            //auto-linking is server-authoritative; running it on clients would send a
+            //configure packet per candidate per tick and trip the server's packet-spam kick
+            if(!net.client() && lastChange != world.tileChanges) {
+                lastChange = world.tileChanges;
 
-            getPotentialLinks(tile, team, other -> {
-                if(!power.links.contains(other.pos()) && other.power != null){
-                    if(other.power.graph != this.power.graph){
-                        configureAny(other.pos());
-                    }
+                if (this.power.links.size < maxNodes) {
+                    getPotentialLinks(tile, team, other -> {
+                        if (!power.links.contains(other.pos()) && other.power != null) {
+                            if (other.power.graph != this.power.graph) {
+                                configureAny(other.pos());
+                            }
+                        }
+                    });
                 }
-            });
+            }
         }
     }
 }
