@@ -40,7 +40,7 @@ public class DefunctBlocks {
     public static Block defunctNode, defunctGenerator, largeDefunctGenerator;
     public static Block defunctDrill, largeDefunctDrill, speaker;
     public static Block smallDefunctWall, defunctWall, defunctForceSynthesizer, nostalgia, memorial;
-    public static Block defunctCheckpoint, defunctFlooring, defunctFramingCross, smallDefunctRadarTower;
+    public static Block defunctCheckpoint, defunctFramingCross, smallDefunctRadarTower;
     public static Block maintainerInactive, defunctBeacon1, dPowerSource, dLiquidSource, dItemSource;
 
     public static void loadContent(){
@@ -163,9 +163,6 @@ public class DefunctBlocks {
         }};
         defunctCheckpoint = new DefunctCheckpointBlock("defunct-checkpoint"){{
             buildVisibility = BuildVisibility.editorOnly;
-        }};
-        defunctFlooring = new Floor("defunct-flooring"){{
-            variants = 0;
         }};
         defunctFramingCross = new Wall("defunct-framing-cross") {{
             requirements(Category.defense, with(silicon, 25, lead, 15, graphite, 25));

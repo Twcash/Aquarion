@@ -450,6 +450,7 @@ public class AquaFx {
             lineAngle(e.x + v.x, e.y + v.y, rot, e.fout() * rand.random(2f, 7f) + 1.5f);
         }
     }),
+            none = new Effect(0, 0f, e -> {}),
     acceptPayload = new Effect(60, e->{
         if(e.data instanceof Payload pay){
             scl(e.fout());

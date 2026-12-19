@@ -36,7 +36,7 @@ public class EnvironmentBlocks {
         setter.get((T) target);
     }
     //metal floors
-    public static Block metalFloor1, metalFloor2, blueMetalFloor1, metal1, metal2, metal3, metal4, metal5, metal6, metal7, metal8, metal9, metal10, metal11, metal12, metal13, metal14, metal15, metal16, floorLight, brokenFloorLight, metalPlates1,
+    public static Block metalFloor1, metalFloor2, blueMetalFloor1, metal1, metal2, metal3, metal4, metal5, metal6, metal7, metal8, metal9, metal10, metal11, metal12, metal13, metal14, metal15, metal16, defunctFlooring, floorLight, brokenFloorLight, metalPlates1,
             glassFloor, metalBankFloor, damagedPlates1, damagedPlates2, damagedPlates3, damagedPlated4, plates1, metalPlates, plates2,plates3,plates4, metalGrating,crux1,crux2,crux3,crux4,crux5,crux6,crux7,cruxVent, cruxLight;
     //metal walls
     public static Block metalWall3, metalWall4, metalWall5, metalWall6, metalWall7, metalWall1, metalWalltwo;
@@ -438,7 +438,7 @@ public class EnvironmentBlocks {
             attributes.set(metamorphic, 0.7f);
         }};
         basaltHolePlates = new AquaTiledFloor("basalt-hole-plates") {{
-            tilingVariants = 7;
+            tilingVariants = 3;
             tilingSize = 4;
             attributes.set(metamorphic, 0.7f);
         }};
@@ -562,6 +562,14 @@ public class EnvironmentBlocks {
             drawEdgeOut = false;
             drawEdgeIn = false;
             clipSize = 3000;
+        }};
+        defunctFlooring = new Floor("defunct-flooring"){{
+            variants = 0;
+            supportsOverlay = true;
+            overlayAlpha = 0;
+            isLiquid = true;
+            drawEdgeOut = false;
+            walkEffect = AquaFx.none;
         }};
         metal3 = new EffectTiledFloor("metal-heat-sink", 1, 2){{
             drawEdgeOut = false;
