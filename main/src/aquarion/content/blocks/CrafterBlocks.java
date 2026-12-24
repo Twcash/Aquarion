@@ -7,6 +7,7 @@ import aquarion.world.blocks.AquaBlock;
 import aquarion.world.blocks.heatBlocks.HotHeatConductor;
 import aquarion.world.blocks.payload.AquaConstructor;
 import aquarion.world.blocks.payload.PayloadCentrifuge;
+import aquarion.world.blocks.production.AquaBeamDrill;
 import aquarion.world.blocks.production.WallPayloadDrill;
 import aquarion.world.consumers.ConsumeLiquidAcidic;
 import aquarion.world.drawers.*;
@@ -472,7 +473,7 @@ public class CrafterBlocks {
                 }});
             }};
 
-            plasmaExtractor = new aquarion.world.blocks.production.AquaBeamDrill("plasma-extractor") {{
+            plasmaExtractor = new AquaBeamDrill("plasma-extractor") {{
                 requirements(Category.production, with(silicon, 200, lead, 350));
                 tier = 3;
                 itemCapacity = 50;
@@ -489,7 +490,7 @@ public class CrafterBlocks {
                 heatColor = Color.valueOf("9d8cf2");
                 boostHeatColor = Color.valueOf("e1f28c");
             }};
-            beamBore = new aquarion.world.blocks.production.AquaBeamDrill("beam-bore") {{
+            beamBore = new AquaBeamDrill("beam-bore") {{
                 requirements(Category.production, with(aluminum, 250, copper, 75, ferricMatter, 125));
                 tier = 4;
                 destroyEffect = new MultiEffect(Fx.dynamicExplosion, AquaFx.factoryDestroy);
