@@ -11,6 +11,7 @@ import arc.graphics.g2d.Draw;
 import arc.graphics.gl.FrameBuffer;
 import arc.graphics.gl.Shader;
 import arc.math.Mathf;
+import arc.math.geom.Rect;
 import arc.struct.Seq;
 import mindustry.Vars;
 import mindustry.world.Tile;
@@ -20,12 +21,11 @@ import static mindustry.Vars.tilesize;
 public class Renderer {
     public static FrameBuffer buffer;
     private static final Seq<Tile> visibleWallShadows = new Seq<>();
-    private static final arc.math.geom.Rect treeCamera = new arc.math.geom.Rect();
+    private static final Rect treeCamera = new Rect();
     private static boolean deflectorPassRequested;
     private static boolean forceGeneratorPassRequested;
     private static boolean glitchPassRequested;
     private static final Seq<Runnable> railPlacementAreas = new Seq<>();
-    //public static @Nullable Bloom bloom;
 
     public static class Layer extends mindustry.graphics.Layer {
         public static final float shadow = 29.8936f;
@@ -48,8 +48,6 @@ public class Renderer {
         }
 
         visibleWallShadows.clear();
-        // Composite all placement sectors together before limiting opacity. Overlapping
-        // rails must not build up into an opaque patch over the terrain.
         Draw.draw(Layer.railPlacement, () -> {
             if(railPlacementAreas.isEmpty()) return;
             if(AquaShaders.railPlacement == null){
