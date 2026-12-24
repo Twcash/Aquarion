@@ -262,7 +262,7 @@ public class TurretBlocks {
                     under = true;
                 }}, new NewRegPart("-plate"){{
                     moveX = 4;
-                    progress = warmup.curve(pow2In);
+                    progress = PartProgress.recoil.curve(pow2In);
                     under = true;
                 }}, new NewRegPart("-shell"){{
                     moveX = 7;
