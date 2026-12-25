@@ -162,7 +162,7 @@ public class AquaWeathers {
             opacityMultiplier = 0.3f;
         }};
         bioluminescentBlooms = new ParticleWeather("bioluminescent-blooms"){{
-            color =   Color.valueOf("currents");
+            color =   Color.valueOf("ffffff");
             noiseColor = Color.valueOf("63f0b2");
             color = Color.valueOf("48fff0");
             noisePath = "fog";

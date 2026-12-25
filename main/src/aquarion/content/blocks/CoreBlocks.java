@@ -615,6 +615,6 @@ public class CoreBlocks {
             processRate = 2;
             itemCapacity = 250;
         }};
-        ((aquarion.world.entities.bullet.NeoplasmGlobBulletType) AquaBullets.neoplasmGlob).neoplasiaBlock = (aquarion.world.blocks.neoplasia.GenericNeoplasiaBlock) neoplasiaMass;
+        ((NeoplasmGlobBulletType) AquaBullets.neoplasmGlob).neoplasiaBlock = (GenericNeoplasiaBlock) neoplasiaMass;
     }
 }

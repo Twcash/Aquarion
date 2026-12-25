@@ -1,5 +1,6 @@
 package aquarion.world.blocks.neoplasia;
 
+import aquarion.world.blocks.neoplasia.NeoplasmVein.NeoplasmVeinBuild;
 import arc.graphics.Color;
 import arc.graphics.g2d.Draw;
 import arc.math.Mathf;
@@ -12,7 +13,6 @@ import mindustry.type.Item;
 import aquarion.world.graphics.Renderer;
 import aquarion.world.blocks.neoplasia.GenericNeoplasiaBlock.NeoplasiaBuild;
 
-/** Cosmetic packets: inventory transfers remain authoritative and instantaneous. */
 final class NeoplasiaItemTransit {
     private static final float[] occupiedUntil = new float[128];
     private static float lastTime = -1f;
@@ -33,16 +33,14 @@ final class NeoplasiaItemTransit {
                 Building build = path.get(i);
                 points[i * 2] = build.tile.worldx() + build.block.offset;
                 points[i * 2 + 1] = build.tile.worldy() + build.block.offset;
-                if(firstVein < 0 && build instanceof NeoplasmVein.NeoplasmVeinBuild) firstVein = i;
+                if(firstVein < 0 && build instanceof NeoplasmVeinBuild) firstVein = i;
             }
             entry = firstVein;
-            endsInVein = path.peek() instanceof NeoplasmVein.NeoplasmVeinBuild;
+            endsInVein = path.peek() instanceof NeoplasmVeinBuild;
             stepTime = Math.min(8f, 160f / Math.max(1, path.size - 1));
             arrival = entry < 0 ? (path.size - 1) * stepTime : Math.max(8f, entry * stepTime) + 12f;
             duration = arrival + 10f;
         }
-
-        /** Position and size at a point in the animation; zero size means hidden in the vein. */
         void sample(float time, float[] result){
             int last = points.length - 2;
             if(time >= arrival){

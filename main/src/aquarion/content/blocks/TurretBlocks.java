@@ -1,6 +1,7 @@
 package aquarion.content.blocks;
 
 import aquarion.content.*;
+import aquarion.content.AquaTemplates.AquaItemTurretTemplate;
 import aquarion.content.AquaTemplates.AquaLiquidTurretTemplate;
 import aquarion.world.blocks.turrets.AquaPowerTurret;
 import aquarion.world.blocks.turrets.ItemPointDefenseTurret;
@@ -61,7 +62,7 @@ public class TurretBlocks {
     }
 
     public static void loadContent() {
-        point = new AquaTemplates.AquaItemTurretTemplate("point") {{
+        point = new AquaItemTurretTemplate("point") {{
             requirements(Category.turret, with(silicon, 35f, lead, 30));
             alwaysUnlocked = true;
             health = 250;
@@ -114,7 +115,7 @@ public class TurretBlocks {
             shoot.shotDelay = 1;
             shootType =  AquaBullets.voltShoot;
         }};
-        pelt = new AquaTemplates.AquaItemTurretTemplate("pelt"){{
+        pelt = new AquaItemTurretTemplate("pelt"){{
             requirements(Category.turret, with(lead, 85, nickel, 90f, silicon, 90, graphite, 60));
             health = 650;
             range = 190;
@@ -169,7 +170,7 @@ public class TurretBlocks {
                 }});
             }};
         }};
-        suffocate = new AquaTemplates.AquaItemTurretTemplate("suffocate"){{
+        suffocate = new AquaItemTurretTemplate("suffocate"){{
             requirements(Category.turret, with(silicon, 150, graphite, 80, nickel, 90));
             size = 2;
             range = 250;
@@ -212,7 +213,7 @@ public class TurretBlocks {
                 }});
             }};
         }};
-        concuss = new AquaTemplates.AquaItemTurretTemplate("concuss"){{
+        concuss = new AquaItemTurretTemplate("concuss"){{
             requirements(Category.turret, with(graphite, 120, silicon, 120, AquaItems.ferricMatter, 150));
             health = 650;
             size = 2;
@@ -231,7 +232,7 @@ public class TurretBlocks {
             );
             limitRange(1.5f);
         }};
-        vector = new AquaTemplates.AquaItemTurretTemplate("vector") {{
+        vector = new AquaItemTurretTemplate("vector") {{
             requirements(Category.turret, with(cupronickel, 120, silicon, 110, metaglass, 150, graphite, 70));
             health = 650;
             size = 3;
@@ -262,7 +263,7 @@ public class TurretBlocks {
                     under = true;
                 }}, new NewRegPart("-plate"){{
                     moveX = 4;
-                    progress = warmup.curve(pow2In);
+                    progress = PartProgress.recoil.curve(pow2In);
                     under = true;
                 }}, new NewRegPart("-shell"){{
                     moveX = 7;
@@ -275,7 +276,7 @@ public class TurretBlocks {
             consumeCoolant(40 / 60f);
             limitRange(1.2f);
         }};
-        truncate = new AquaTemplates.AquaItemTurretTemplate("truncate") {{
+        truncate = new AquaItemTurretTemplate("truncate") {{
             requirements(Category.turret, with(AquaItems.ferricMatter, 500, polymer, 350, graphite, 200));
             health = 1120;
             size = 4;
@@ -403,7 +404,7 @@ public class TurretBlocks {
             limitRange(1.6f);
             consumeCoolant(10 / 60f);
         }};
-        perforate = new AquaTemplates.AquaItemTurretTemplate("perforate"){{
+        perforate = new AquaItemTurretTemplate("perforate"){{
             requirements(Category.turret, with(AquaItems.steel, 300, polymer, 400, cupronickel, 200));
             size = 5;
             itemCapacity = 90;
@@ -461,7 +462,7 @@ public class TurretBlocks {
             }};
             limitRange(1.2f);
         }};
-        aftershock = new AquaTemplates.AquaItemTurretTemplate("aftershock") {{
+        aftershock = new AquaItemTurretTemplate("aftershock") {{
                 requirements(Category.turret, with(AquaItems.ferricMatter, 300, polymer, 400, cupronickel, 200));
                 size = 5;
                 reload = 90;
@@ -574,7 +575,7 @@ public class TurretBlocks {
                 }});
             }};
         }};
-        thrash = new AquaTemplates.AquaItemTurretTemplate("thrash") {{
+        thrash = new AquaItemTurretTemplate("thrash") {{
             requirements(Category.turret, with(polymer, 400, metaglass, 450, lead, 900));
             size = 4;
             rotateSpeed = 0.7f;
@@ -667,7 +668,7 @@ public class TurretBlocks {
                     polymer, javelinPolymer
             );
         }};
-        flagellate = new AquaTemplates.AquaItemTurretTemplate("flagellate") {{
+        flagellate = new AquaItemTurretTemplate("flagellate") {{
             requirements(Category.turret, with(steel, 2500, cupronickel, 1200, ferrosilicon, 2000, metaglass, 4000, nickel, 8000));
             size = 7;
             rotateSpeed = 0.1f;
@@ -727,7 +728,7 @@ public class TurretBlocks {
                 }});
             }};
         }};
-        dislocate = new AquaTemplates.AquaItemTurretTemplate("dislocate") {{
+        dislocate = new AquaItemTurretTemplate("dislocate") {{
                 requirements(Category.turret, with(ferrosilicon, 700, metaglass, 900, graphite, 250));
                 shootCone = 45;
                 size = 5;
@@ -917,7 +918,7 @@ public class TurretBlocks {
                     haze, douseHaze
             );
         }};
-        Foment = new AquaTemplates.AquaItemTurretTemplate("foment") {{
+        Foment = new AquaItemTurretTemplate("foment") {{
             health = 425;
             ammo(
                     lead, AquaBullets.fomentLead,
@@ -957,7 +958,7 @@ public class TurretBlocks {
                 }
             }};
         }};
-        grace = new AquaTemplates.AquaItemTurretTemplate("grace") {{
+        grace = new AquaItemTurretTemplate("grace") {{
             requirements(Category.turret, with(cupronickel, 150, metaglass, 300, lead, 260, graphite, 150f));
             size = 3;
             shootSound = AquaSounds.shootGrace;
@@ -981,7 +982,7 @@ public class TurretBlocks {
             );
             limitRange(1.1f);
         }};
-        confront = new AquaTemplates.AquaItemTurretTemplate("confront") {{
+        confront = new AquaItemTurretTemplate("confront") {{
             health = 1125;
             requirements(Category.turret, with(brass, 250, graphite, 150, AquaItems.ferricMatter, 300));
 
@@ -1041,7 +1042,7 @@ public class TurretBlocks {
             }};
             consumeCoolant(120 / 60f);
         }};
-        redact = new AquaTemplates.AquaItemTurretTemplate("redact") {{
+        redact = new AquaItemTurretTemplate("redact") {{
             health = 825;
             coolantMultiplier = 0.5f;
             requirements(Category.turret, with(AquaItems.ferricMatter, 90, silicon, 120, AquaItems.aluminum, 150));
@@ -1080,7 +1081,7 @@ public class TurretBlocks {
             }};
             consumeCoolant(120 / 60f);
         }};
-        focus = new AquaTemplates.AquaItemTurretTemplate("focus") {{
+        focus = new AquaItemTurretTemplate("focus") {{
             requirements(Category.turret, with(AquaItems.aluminum, 500, lead, 600, metaglass, 500, AquaItems.ferricMatter, 250));
             size = 4;
             shootY = 85 / 4f;

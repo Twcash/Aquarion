@@ -30,10 +30,15 @@ import arc.scene.ui.Label;
 import arc.scene.ui.TextButton.TextButtonStyle;
 import arc.scene.ui.layout.Scl;
 import arc.scene.ui.layout.Table;
-import arc.struct.*;
-import arc.util.*;
+import arc.struct.IntFloatMap;
+import arc.struct.ObjectMap;
+import arc.struct.ObjectSet;
+import arc.struct.Seq;
+import arc.util.Align;
+import arc.util.Nullable;
+import arc.util.Scaling;
+import arc.util.Structs;
 import mindustry.Vars;
-import mindustry.content.Planets;
 import mindustry.content.TechTree;
 import mindustry.content.TechTree.TechNode;
 import mindustry.core.UI;
@@ -991,7 +996,6 @@ public class AquaResearchDialog extends BaseDialog {
                 Draw.color(Pal.darkestGray.a(1f / (3 * 1.5f)));
                 Lines.stroke(12f);
                 Lines.dashLine(node.x+offsetX, node.y+offsetY, node.x+cx, node.y+cy, 10);
-
                 if(ModSettings.getDebugResearchRendering()) {
                     float nodeRadius = computeRadiusAt(node.depth);
                     float nodeSpacing = spacings.get(node.depth + 1, 0);
