@@ -1,3 +1,4 @@
+#define HIGHp
 varying vec2 v_texCoords;
 uniform sampler2D u_texture;
 uniform vec2 u_camera;
@@ -9,7 +10,6 @@ uniform float u_time;
 uniform float u_smoke;
 
 float hash(vec2 p){
-    // Wrap lattice corners, including the neighbor across each tile edge.
     p = mod(p, 32.0);
     return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 }
