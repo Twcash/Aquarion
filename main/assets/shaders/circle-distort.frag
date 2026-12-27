@@ -1,4 +1,4 @@
-#define HIGHp
+#define HIGHP
 varying vec2 v_texCoords;
 uniform sampler2D u_texture;
 uniform vec2 u_camera;
