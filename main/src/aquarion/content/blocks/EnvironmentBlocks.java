@@ -568,7 +568,6 @@ public class EnvironmentBlocks {
             supportsOverlay = true;
             overlayAlpha = 0;
             isLiquid = true;
-            drawEdgeOut = false;
             walkEffect = AquaFx.none;
         }};
         metal3 = new EffectTiledFloor("metal-heat-sink", 1, 2){{
