@@ -37,7 +37,7 @@ public class EnvironmentBlocks {
     }
     //metal floors
     public static Block metalFloor1, metalFloor2, blueMetalFloor1, metal1, metal2, metal3, metal4, metal5, metal6, metal7, metal8, metal9, metal10, metal11, metal12, metal13, metal14, metal15, metal16, defunctFlooring, floorLight, brokenFloorLight, metalPlates1,
-            glassFloor, metalBankFloor, damagedPlates1, damagedPlates2, damagedPlates3, damagedPlated4, plates1, metalPlates, plates2,plates3,plates4, metalGrating,crux1,crux2,crux3,crux4,crux5,crux6,crux7,cruxVent, cruxLight;
+            glassFloor, metalBankFloor, damagedPlates1, damagedPlates2, damagedPlates3, damagedPlated4, plates1, metalPlates, plates2,plates3,plates4, metalGrating,crux1,crux2,crux3,crux4,crux5,crux6,crux7,cruxVent, cruxLight, metalTriangle;
     //metal walls
     public static Block metalWall3, metalWall4, metalWall5, metalWall6, metalWall7, metalWall1, metalWalltwo;
     //malis floors
@@ -366,9 +366,10 @@ public class EnvironmentBlocks {
         brimstoneFloor = new Floor("brimstone-floor", 3) {{
             itemDrop = brimstone;
         }};
-        brimstoneGeyser = new EffectTiledFloor("geyser",0,5){{
-            parent = blendGroup = brimstoneFloor;
+        brimstoneGeyser = new EffectTiledFloor("brimstone-geyser",2,5){{
+            parent =blendGroup = brimstoneFloor;
             maxEffectSpacing = 60*60f;
+            splashDamage = 2;
         }};
         brimstoneVent = new SteamVent("brimstone-vent") {{
             attributes.set(Attribute.steam, 1f);
@@ -569,6 +570,10 @@ public class EnvironmentBlocks {
             overlayAlpha = 0;
             isLiquid = true;
             walkEffect = AquaFx.none;
+        }};
+        metalTriangle = new AquaTiledFloor("metal-triangle-tiles"){{
+            tilingVariants = 1;
+            tilingSize = 2;
         }};
         metal3 = new EffectTiledFloor("metal-heat-sink", 1, 2){{
             drawEdgeOut = false;
