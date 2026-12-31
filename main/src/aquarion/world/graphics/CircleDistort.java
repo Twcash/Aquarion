@@ -12,11 +12,11 @@ import java.nio.IntBuffer;
 
 import static mindustry.Vars.*;
 
-/** GPU scene capture for circular distortion and caustic smoke; shader lives in AquaShaders. */
+//Todo, causes blackout on mobile devices
 public final class CircleDistort{
     private static Texture scene;
     private static final IntBuffer viewport = Buffers.newIntBuffer(4);
-
+    
     private CircleDistort(){}
 
     public static void draw(float x, float y, float radius, float strength){
@@ -28,7 +28,7 @@ public final class CircleDistort{
     }
 
     private static void render(float x, float y, float radius, float strength, float time, boolean smoke){
-        if(headless || radius < 1f) return;
+         if(headless || mobile || radius < 1f) return;
         if(Math.abs(x - Core.camera.position.x) > Core.camera.width / 2f + radius + 100f
             || Math.abs(y - Core.camera.position.y) > Core.camera.height / 2f + radius + 100f) return;
         Draw.draw(Layer.light + 1f, () -> {
