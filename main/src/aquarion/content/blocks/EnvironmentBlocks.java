@@ -213,6 +213,11 @@ public class EnvironmentBlocks {
             wall = ultrafamicWall;
             blendGroup = ultrafamicFloor;
         }};
+        exposedSerpentine = new StaticWall("exposed-serpentine") {{
+            itemDrop = serpentine;
+            variants = 3;
+            playerUnmineable = true;
+        }};
         boricFloor = new Floor("boric-floor", 4) {{
             wall = boricWall;
             attributes.set(fertility, -5f);
@@ -248,10 +253,6 @@ public class EnvironmentBlocks {
         silt = new Floor("silt", 3);
         loam = new Floor("loam", 3);
 
-        nickelFloor = new AquaFloor("nickel-floor", 3) {{
-          itemDrop = AquaItems.nickel;
-          itemDropMultiplier = 1.5f;
-        }};
         ferricStone.attributes.set(iron, 0.8f);
         ferric_extrusions = new Floor("ferric-extrusions", 2) {{
             attributes.set(iron, 1.5f);
@@ -408,18 +409,10 @@ public class EnvironmentBlocks {
             attributes.set(metamorphic, 1f);
         }};
 
-        exposedSerpentine = new StaticWall("exposed-serpentine") {{
-            itemDrop = serpentine;
-            variants = 3;
-            playerUnmineable = true;
-        }};
-
-
         sporeMoss.itemDrop = Items.sporePod;
         sporeWall.itemDrop = Items.sporePod;
         sporePine.itemDrop = Items.sporePod;
         moss.itemDrop = Items.sporePod;
-
 
         geothermal_vent = new SteamVent("geothermal-vent") {{
                 attributes.set(Attribute.steam, 1f);
@@ -709,6 +702,19 @@ public class EnvironmentBlocks {
         glassFloor = new Floor("glass-floor", 3) {{
             itemDrop = Items.metaglass;
         }};
+        scrapFloor = new AquaFloor("scrap-floor", 3) {{
+            itemDrop = scrap;
+            itemDropMultiplier = 2f;
+            playerUnmineable = true;
+        }};
+        nickelFloor = new AquaFloor("nickel-floor", 3) {{
+            itemDrop = AquaItems.nickel;
+            itemDropMultiplier = 1.5f;
+        }};
+        crasindFloor = new Floor("crasind-floor") {{
+            variants = 4;
+            attributes.set(fertility, 0.25f);
+        }};
         brimstoneWall = new StaticWall("brimstone-wall"){{
             variants = 10;
             itemDrop = brimstone;
@@ -776,6 +782,13 @@ public class EnvironmentBlocks {
         }};
         leafLitterDense = new Floor("leaf-litter-dense", 3) {{
             attributes.set(fertility,0.5f);
+        }};
+        tranticaOvergrownFloor = new Floor("trantica-overgrowth-floor") {{
+            variants = 4;
+            lightColor = Color.valueOf("f1563c45");
+            lightRadius = 16;
+            emitLight = true;
+            attributes.set(fertility, 0.5f);
         }};
         oreBauxite = new OreBlock("ore-bauxite", AquaItems.bauxite);
         oreNickel = new OreBlock("ore-nickel", nickel);
@@ -908,6 +921,12 @@ public class EnvironmentBlocks {
         brecciaWall = new StaticWall("breccia-wall") {{
             variants = 2;
         }};
+        tranticaOvergrownWall = new StaticWall("trantica-overgrowth-wall") {{
+            variants = 3;
+            lightColor = Color.valueOf("f1563c45");
+            lightRadius = 16;
+            emitLight = true;
+        }};
         blueSandWall = new StaticWall("blue-sand-wall") {{
             variants = 2;
             attributes.set(Attribute.sand, 2f);
@@ -919,6 +938,11 @@ public class EnvironmentBlocks {
         redSandWall = new StaticWall("red-sand-wall") {{
             variants = 2;
             attributes.set(Attribute.sand, 2f);
+        }};
+        scrapWall = new StaticWall("scrap-wall") {{
+            itemDrop = scrap;
+            variants = 2;
+            playerUnmineable = true;
         }};
         CrystalGalena = new TallBlock("galena-crystal") {{
             variants = 3;
@@ -987,10 +1011,6 @@ public class EnvironmentBlocks {
         }};
         crasindLitter = new OverlayFloor("crasind-litter") {{
             variants = 3;
-        }};
-        crasindFloor = new Floor("crasind-floor") {{
-            variants = 4;
-            attributes.set(fertility, 0.25f);
         }};
         tyrqPod = new FloraBlock("tyrq-pod") {{
             shadowAlpha = 0.7f;
@@ -1252,16 +1272,6 @@ public class EnvironmentBlocks {
         scrapChunks = new OverlayFloor("scrap-chunks") {{
             variants = 3;
         }};
-        scrapFloor = new AquaFloor("scrap-floor", 3) {{
-            itemDrop = scrap;
-            itemDropMultiplier = 2f;
-            playerUnmineable = true;
-        }};
-        scrapWall = new StaticWall("scrap-wall") {{
-            itemDrop = scrap;
-            variants = 2;
-            playerUnmineable = true;
-        }};
         basaltRock = new rokBlock("basalt-rock") {{
             requirements(Category.effect, with(zinc, 100, silicon, 150));
             buildVisibility = sandboxOnly;
@@ -1499,19 +1509,6 @@ public class EnvironmentBlocks {
             lightRadius = 40;
             emitLight = true;
             attributes.set(fertility, 0.5f);
-        }};
-        tranticaOvergrownFloor = new Floor("trantica-overgrowth-floor") {{
-                variants = 4;
-            lightColor = Color.valueOf("f1563c45");
-            lightRadius = 16;
-            emitLight = true;
-            attributes.set(fertility, 0.5f);
-            }};
-        tranticaOvergrownWall = new StaticWall("trantica-overgrowth-wall") {{
-            variants = 3;
-            lightColor = Color.valueOf("f1563c45");
-            lightRadius = 16;
-            emitLight = true;
         }};
         herylBush = new WobbleProp("heryl-bush"){{
             buildTime = 120;

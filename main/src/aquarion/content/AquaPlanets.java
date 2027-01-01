@@ -98,7 +98,7 @@ public class AquaPlanets {
                 r.fog = true;
                 r.staticFog = true;
                 r.onlyDepositCore = true;
-                r.deconstructRefundMultiplier = 1.01f;
+                r.deconstructRefundMultiplier = 1f;
             };
             campaignRuleDefaults.fog = false;
             campaignRuleDefaults.hideSpawns = false;
@@ -154,7 +154,7 @@ public class AquaPlanets {
                 r.fog = false;
                 r.staticFog = false;
                 r.onlyDepositCore = true;
-                r.deconstructRefundMultiplier = 1.01f;
+                r.deconstructRefundMultiplier = 1f;
             };
             campaignRuleDefaults.fog = false;
             campaignRuleDefaults.hideSpawns = false;
@@ -195,6 +195,7 @@ public class AquaPlanets {
                 r.deconstructRefundMultiplier = 0;
                 r.possessionAllowed = false;
                 r.derelictRepair = false;
+                r.coreDestroyClear = true;
             };
             atmosphereRadOut = 0.8f;
             atmosphereColor = Color.valueOf("3db899");

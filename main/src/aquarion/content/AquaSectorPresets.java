@@ -11,7 +11,7 @@ public class AquaSectorPresets {
     //serpulo (fake)
     resurgence, twinPass, dryRiver, blastedDockyards, coupledBasin, frigidShores, floodPlains, bay, lowlandStrait, mountainsideComplex,  erodedCanyon, searedWastes, fungalTropics, violetValley, frozenLake, stormyCoast, icyRiver, whitewoods, pipeyard, waterfrontFacility, isolatedOutpost, basalticPassageways, northGate,
     //Delubrum
-    lib, ruinedRepository;
+    lib, ruinedRepository, arcticArchive;
     public static void load(){
         resurgence = new SectorPreset("resurgence", fakeSerpulo, 112){{
             allDatabaseTabs = true;
@@ -29,6 +29,11 @@ public class AquaSectorPresets {
             allDatabaseTabs = true;
         }};
         ruinedRepository = new SectorPreset("ruined-repository", AquaPlanets.delubrum,0){{
+            outline = false;
+            allDatabaseTabs = true;
+            addStartingItems = false;
+        }};
+        arcticArchive = new SectorPreset("arctic-archive", AquaPlanets.delubrum,6){{
             outline = false;
             allDatabaseTabs = true;
             addStartingItems = false;
