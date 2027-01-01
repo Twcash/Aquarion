@@ -63,7 +63,6 @@ public class CrafterBlocks {
             AnnealingOven, SolidBoiler, CentrifugalPump, pumpAssembly, harvester, DrillDerrick, beamBore, fumeMixer, plasmaExtractor,
             fumeFilter, ferroSiliconFoundry, magmaTap, cardReader, cryogenConditioner, rotaryKiln, wallExcavator, pnuematicCentrifuge, explosiveManufactory, explosivePayload,
             invarSmeltery, intakeArray;
-    public static Block wallCrafter;
     public static <T extends UnlockableContent> void overwrite(UnlockableContent target, Cons<T> setter) {
         setter.get((T) target);
     }
@@ -97,7 +96,6 @@ public class CrafterBlocks {
                 glowScale = 6f;
             }});
         }};
-
         cryogenConditioner = new HeatProducer("cryogen-conditioner"){{
             requirements(AquaCategories.heat, with(copper, 500, metaglass, 300, cupronickel, 250, silicon, 600));
             heatOutput = 40;
@@ -472,7 +470,6 @@ public class CrafterBlocks {
                     phaseOffset = 24;
                 }});
             }};
-
             plasmaExtractor = new AquaBeamDrill("plasma-extractor") {{
                 requirements(Category.production, with(silicon, 200, lead, 350));
                 tier = 3;
@@ -601,7 +598,6 @@ public class CrafterBlocks {
                     blending = Blending.additive;
                 }});
             }};
-
             glassPulverizer = new AquaGenericCrafter("metaglass-pulverizer"){{
                 requirements(Category.crafting, with(silicon, 500, zinc, 450, metaglass, 120));
                 size = 4;
@@ -975,7 +971,6 @@ public class CrafterBlocks {
                 phaseOffset = 20;
             }});
         }};
-
         cupronickelAlloyer = new AquaGenericCrafter("cupronickel-alloying-crucible") {{
                 requirements(Category.crafting, with(nickel, 700, copper, 400, graphite, 150));
                 consumePower(1.5f);
