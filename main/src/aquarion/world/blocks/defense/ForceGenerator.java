@@ -43,8 +43,7 @@ public class ForceGenerator extends ForceProjector {
 
                 if(radius > 0.001f){
                     if(renderer.animateShields){
-                        Renderer.requestForceGeneratorPass();
-                        Draw.z(Renderer.Layer.forceGenerator);
+                        Draw.z(Layer.shields);
                         Draw.color(team.color, Color.white, Mathf.clamp(hit));
                         Fill.poly(x, y, sides, radius, rotation);
                     }else{
