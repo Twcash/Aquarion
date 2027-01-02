@@ -311,7 +311,11 @@ public class TantrosTechTree {
             ), () -> {
                 node(ruinedRepository, Seq.with(
                         new Objectives.OnSector(icyRiver)
-                ), () -> {});
+                ), () -> {
+                    node(arcticArchive, Seq.with(
+                            new Objectives.OnSector(bay)
+                    ), () -> {});
+                });
             });
             node(resurgence, () -> {
                 node(twinPass, Seq.with(
@@ -432,6 +436,7 @@ public class TantrosTechTree {
                                                         new Objectives.Research(sporeProcessor),
                                                         new Objectives.Research(ferrosilicon)
                                                 ), () -> {});
+                                                node(miasmicTrenches, () -> {});
                                             });
                                             node(waterfrontFacility, Seq.with(
                                                     new Objectives.Research(UnitBlocks.weld),

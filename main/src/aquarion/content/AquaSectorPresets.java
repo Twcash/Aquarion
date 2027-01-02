@@ -9,7 +9,7 @@ public class AquaSectorPresets {
     public static SectorPreset  //tantros
     Ingress, diseasedCleft, brinePlateau, FeldsparRavine, Torrent, CrystalCaverns, Grove, Ecotone, SubmergedCanyon, GalenaFringe, ripHold, verdantShallows,
     //serpulo (fake)
-    resurgence, twinPass, dryRiver, blastedDockyards, coupledBasin, frigidShores, floodPlains, bay, lowlandStrait, mountainsideComplex,  erodedCanyon, searedWastes, fungalTropics, violetValley, frozenLake, stormyCoast, icyRiver, whitewoods, pipeyard, waterfrontFacility, isolatedOutpost, basalticPassageways, northGate,
+    resurgence, twinPass, dryRiver, blastedDockyards, coupledBasin, frigidShores, floodPlains, bay, lowlandStrait, mountainsideComplex,  erodedCanyon, searedWastes, fungalTropics, violetValley, frozenLake, stormyCoast, icyRiver, whitewoods, pipeyard, waterfrontFacility, isolatedOutpost, basalticPassageways, northGate, miasmicTrenches,
     //Delubrum
     lib, ruinedRepository, arcticArchive;
     public static void load(){
@@ -187,6 +187,15 @@ public class AquaSectorPresets {
             addStartingItems = true;
             difficulty = 12;
             captureWave = 50;
+            showSectorLandInfo = false;
+            overrideLaunchDefaults = true;
+            outline = false;
+        }};
+        miasmicTrenches = new SectorPreset("miasmic-trenches", fakeSerpulo, 488){{
+            allDatabaseTabs = true;
+            addStartingItems = true;
+            difficulty = 8;
+            captureWave = 30;
             showSectorLandInfo = false;
             overrideLaunchDefaults = true;
             outline = false;
